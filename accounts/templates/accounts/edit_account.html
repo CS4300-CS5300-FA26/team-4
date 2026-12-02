@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Account | Personal Movie Watch List{% endblock %}
+
+{% block content %}
+    <section class="auth-card">
+        <h1>Edit account details</h1>
+        <ul>
+            <li><a href="{% url 'edit_email' %}">Change email address</a></li>
+            <li><a href="{% url 'edit_profile_picture' %}">Edit profile picture</a></li>
+            <li><a href="{% url 'edit_password' %}">Change password</a></li>
+        </ul>
+    </section>
+{% endblock %}
