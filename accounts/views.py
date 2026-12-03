@@ -6,6 +6,17 @@ from .forms import CustomRegistrationForm
 from movies.models import WatchlistItem
 from django.db import IntegrityError, transaction
 
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.shortcuts import redirect, render
+
+from .forms import EditEmailForm
+# Coordinate with Sam for Profile & EditProfilePictureForm imports:
+# from .forms import EditProfilePictureForm
+# from .models import Profile
+
 
 class RegisterView(CreateView):
     form_class = CustomRegistrationForm
@@ -65,3 +76,54 @@ class HomeView(TemplateView):
             context['watchlist_items'] = WatchlistItem.objects.none()
 
         return context
+
+
+@login_required
+def edit_account_view(request):
+    """Display the hub listing editable account details (D-11)."""
+    return render(request, "accounts/edit_account.html")
+
+
+@login_required
+def edit_email_view(request):
+    """Allow an authenticated user to update and save their email (D-11)."""
+    if request.method == "POST":
+        form = EditEmailForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Email updated successfully.")
+            return redirect("edit_account")
+    else:
+        form = EditEmailForm(instance=request.user)
+    return render(request, "accounts/edit_email.html", {"form": form})
+
+
+@login_required
+def edit_profile_picture_view(request):
+    """Allow an authenticated user to update and save their profile picture (D-11)."""
+    # Replace placeholder once Sam's Profile model & form are merged:
+    # profile, _ = Profile.objects.get_or_create(user=request.user)
+    # if request.method == "POST":
+    #     form = EditProfilePictureForm(request.POST, request.FILES, instance=profile)
+    #     if form.is_valid():
+    #         form.save()
+    #         messages.success(request, "Profile picture updated successfully.")
+    #         return redirect("profile")
+    # else:
+    #     form = EditProfilePictureForm(instance=profile)
+    return render(request, "accounts/edit_profile_picture.html")
+
+
+@login_required
+def edit_password_view(request):
+    """Allow an authenticated user to change their password without logging out (D-11)."""
+    if request.method == "POST":
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, "Password updated successfully.")
+            return redirect("edit_account")
+    else:
+        form = PasswordChangeForm(request.user)
+    return render(request, "accounts/edit_password.html", {"form": form})
