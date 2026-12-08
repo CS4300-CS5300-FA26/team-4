@@ -13,6 +13,7 @@
 {% endblock %}
 
 {% block content %}
+{% include "movies/_recommendations_nav.html" with active="history" %}
     <section class="page-intro">
         <p class="eyebrow">Find your next favorite</p>
         <h1>Recommended for You</h1>
@@ -52,34 +53,7 @@
         <div class="movie-grid recommendation-grid"></div>
     </section>
 
-    <template id="recommendation-card">
-        <article class="movie">
-            <div
-                class="movie-thumbnail poster-placeholder"
-                aria-hidden="true"
-            >
-                Poster unavailable
-            </div>
-
-            <div class="movie-body">
-                <p class="year"></p>
-
-                <h3>
-                    <a class="recommendation-title"></a>
-                </h3>
-
-                <form class="recommendation-add-form" method="post">
-                    {% csrf_token %}
-
-                    <button type="submit">
-                        Add to Watchlist
-                    </button>
-
-                    <p class="watchlist-message" role="status"></p>
-                </form>
-            </div>
-        </article>
-    </template>
+    {% include "movies/_recommendation_card.html" %}
 {% endblock %}
 
 {% block scripts %}
