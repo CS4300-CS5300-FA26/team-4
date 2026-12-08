@@ -59,6 +59,7 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertRedirects(response, reverse("edit_account"))
+
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "updated@example.com")
 
@@ -71,6 +72,7 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "original@example.com")
 
@@ -90,6 +92,7 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertRedirects(response, reverse("edit_account"))
+
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(new_pass))
         self.assertTrue(response.wsgi_request.user.is_authenticated)
@@ -108,6 +111,7 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.password))
 
@@ -158,10 +162,17 @@ class ProfilePictureTest(TestCase):
 
     def test_profile_picture_is_saved(self):
         """Uploaded profile picture persists on the profile."""
+        valid_gif = (
+            b"GIF89a\x01\x00\x01\x00\x80\x00\x00"
+            b"\x00\x00\x00\xff\xff\xff!\xf9\x04\x01"
+            b"\x00\x00\x00\x00,\x00\x00\x00\x00\x01"
+            b"\x00\x01\x00\x00\x02\x02D\x01\x00;"
+        )
+
         upload = SimpleUploadedFile(
-            "profile.png",
-            b"\x89PNG\r\n\x1a\nvalid image data",
-            content_type="image/png",
+            "profile.gif",
+            valid_gif,
+            content_type="image/gif",
         )
 
         response = self.client.post(
@@ -173,7 +184,7 @@ class ProfilePictureTest(TestCase):
 
         profile = Profile.objects.get(user=self.user)
         self.assertTrue(
-            profile.profile_picture.name.endswith("profile.png")
+            profile.profile_picture.name.endswith("profile.gif")
         )
 
     def test_profile_picture_rejects_invalid_extension(self):
