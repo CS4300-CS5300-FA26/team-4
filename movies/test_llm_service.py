@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 
 from .llm_service import (
     LOOKUP_BUDGET,
+    MAX_OUTPUT_TOKENS,
     ask_llm,
     build_messages,
     clean_favorites,
@@ -119,6 +120,8 @@ class AskLlmTest(TestCase):
         self.assertEqual(kwargs["json"]["messages"], messages)
         self.assertEqual(kwargs["json"]["response_format"],
                          {"type": "json_object"})
+        self.assertEqual(kwargs["json"]["max_completion_tokens"],
+                         MAX_OUTPUT_TOKENS)
         self.assertEqual(kwargs["timeout"], 30)
 
     @override_settings(OPENAI_API_KEY="")

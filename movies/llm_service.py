@@ -15,6 +15,7 @@ MAX_FAVORITES = 5
 MAX_SUGGESTIONS = 8  # titles we ask the LLM for
 DEFAULT_LIMIT = 5
 LOOKUP_BUDGET = 20  # seconds; soft limit, one request may overrun it
+MAX_OUTPUT_TOKENS = 800
 
 SYSTEM_PROMPT = (
     "You recommend movies. Reply with JSON only, in exactly this shape: "
@@ -70,6 +71,7 @@ def ask_llm(messages):
             "model": getattr(settings, "OPENAI_MODEL", DEFAULT_MODEL),
             "messages": messages,
             "response_format": {"type": "json_object"},
+            "max_completion_tokens": MAX_OUTPUT_TOKENS,
         },
         timeout=LLM_TIMEOUT,
     )
