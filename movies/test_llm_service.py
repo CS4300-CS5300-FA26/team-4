@@ -6,6 +6,7 @@ import requests
 from django.test import TestCase, override_settings
 
 from .llm_service import (
+    LOOKUP_BUDGET,
     ask_llm,
     build_messages,
     clean_favorites,
@@ -357,3 +358,23 @@ class LlmRecommendationsTest(TestCase):
         mock_get.return_value = fake_response(status=500)
         with self.assertRaises(requests.HTTPError):
             llm_recommendations("comedy")
+
+    @patch("movies.llm_service.time.monotonic")
+    @patch("movies.services.requests.get")
+    @patch("movies.llm_service.requests.post")
+    def test_lookup_budget_stops_tmdb_searches(self, mock_post, mock_get,
+                                               mock_clock):
+        mock_post.return_value = llm_reply(suggestions_json(
+            ("Inception", 2010), ("Heat", 1995), ("Up", 2009)))
+        mock_get.side_effect = tmdb_by_title({
+            "Inception": [tmdb_movie(27205, "Inception")],
+            "Heat": [tmdb_movie(949, "Heat")],
+            "Up": [tmdb_movie(14160, "Up")],
+        })
+        # First reading starts the clock; the next ones are past the budget.
+        mock_clock.side_effect = [0, 1, LOOKUP_BUDGET + 1, LOOKUP_BUDGET + 2]
+        result = llm_recommendations("pixar and thrillers")
+        self.assertEqual([m["tmdb_id"] for m in result["movies"]], [27205])
+        self.assertEqual(result["suggested"], 3)
+        self.assertEqual(result["dropped"], 2)
+        self.assertEqual(mock_get.call_count, 1)

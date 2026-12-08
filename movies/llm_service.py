@@ -1,6 +1,7 @@
 import json
 import re
 import requests
+import time
 
 from django.conf import settings
 from .services import _clean_year, _get, build_search_results
@@ -13,6 +14,7 @@ MAX_TITLE_LENGTH = 100
 MAX_FAVORITES = 5
 MAX_SUGGESTIONS = 8  # titles we ask the LLM for
 DEFAULT_LIMIT = 5
+LOOKUP_BUDGET = 20  # seconds for all TMDB checks combined
 
 SYSTEM_PROMPT = (
     "You recommend movies. Reply with JSON only, in exactly this shape: "
@@ -167,9 +169,13 @@ def llm_recommendations(prompt, favorite_titles=(), exclude_ids=(),
     result["suggested"] = len(suggestions)
 
     found = {}
+    started = time.monotonic()
     for suggestion in suggestions:
         if len(found) >= limit:
             break
+        if time.monotonic() - started > LOOKUP_BUDGET:
+            result["dropped"] += 1
+            continue
         movie = find_on_tmdb(suggestion)
         if movie is None:
             result["dropped"] += 1
