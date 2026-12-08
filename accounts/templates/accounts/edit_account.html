@@ -1,14 +1,37 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Edit Account | Personal Movie Watch List{% endblock %}
+{% block title %}Account Settings | Personal Movie Watch List{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'accounts/account_settings.css' %}">
+{% endblock %}
 
 {% block content %}
-    <section class="auth-card">
-        <h1>Edit account details</h1>
-        <ul>
-            <li><a href="{% url 'edit_email' %}">Change email address</a></li>
-            <li><a href="{% url 'edit_profile_picture' %}">Edit profile picture</a></li>
-            <li><a href="{% url 'edit_password' %}">Change password</a></li>
-        </ul>
+    <section class="account-settings" aria-labelledby="account-settings-title">
+        <header class="account-settings-header">
+            <h1 id="account-settings-title">Account settings</h1>
+        </header>
+
+        <nav class="account-settings-list" aria-label="Account options">
+            <a href="{% url 'edit_email' %}">
+                <span>
+                    Change email address
+                </span>
+            </a>
+
+            <a href="{% url 'edit_password' %}">
+                <span>Change password</span>
+            </a>
+
+            <a href="{% url 'edit_profile_picture' %}">
+                <span>
+                    Edit profile picture
+                    {% if user.profile_picture %}
+                        <span class="account-settings-detail">Current picture</span>
+                    {% endif %}
+                </span>
+            </a>
+        </nav>
     </section>
 {% endblock %}
