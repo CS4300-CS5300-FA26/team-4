@@ -44,9 +44,17 @@ def ai_recommendations(request):
         )
 
     rate_limit_key = f"ai_recommendations:{request.user.pk}"
-    request_count = cache.get(rate_limit_key, 0)
 
-    if request_count >= AI_REQUEST_LIMIT:
+    if cache.add(
+        rate_limit_key,
+        1,
+        AI_REQUEST_WINDOW,
+    ):
+        request_count = 1
+    else:
+        request_count = cache.incr(rate_limit_key)
+
+    if request_count > AI_REQUEST_LIMIT:
         return JsonResponse(
             {
                 "error": (
@@ -56,12 +64,6 @@ def ai_recommendations(request):
             },
             status=429,
         )
-
-    cache.set(
-        rate_limit_key,
-        request_count + 1,
-        AI_REQUEST_WINDOW,
-    )
 
     history = get_highest_rated_history(request.user)
     favorite_titles = [
