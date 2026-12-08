@@ -99,16 +99,16 @@ class AccountEditViewsTest(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.password))
 
-        def test_current_email_is_only_shown_on_email_edit_page(self):
-            self.client.force_login(self.user)
+    def test_current_email_is_only_shown_on_email_edit_page(self):
+        self.client.force_login(self.user)
 
-            settings_page = self.client.get(reverse("edit_account"))
-            self.assertEqual(settings_page.status_code, 200)
-            self.assertNotContains(settings_page, self.user.email)
+        settings_page = self.client.get(reverse("edit_account"))
+        self.assertEqual(settings_page.status_code, 200)
+        self.assertNotContains(settings_page, self.user.email)
 
-            email_page = self.client.get(reverse("edit_email"))
-            self.assertContains(
-                email_page,
-                f"<p><strong>Current email</strong> {self.user.email}</p>",
-                html=True,
-            )
+        email_page = self.client.get(reverse("edit_email"))
+        self.assertContains(
+            email_page,
+            f"<p><strong>Current email</strong> {self.user.email}</p>",
+            html=True,
+        )
