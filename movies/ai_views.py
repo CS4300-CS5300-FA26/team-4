@@ -1,11 +1,16 @@
 import requests
 
+from django.core.cache import cache
 from django.http import HttpResponseNotAllowed, JsonResponse
 from django.urls import reverse
 
 from .llm_service import MAX_PROMPT_LENGTH, llm_recommendations
 from .models import WatchlistItem
 from .services import get_highest_rated_history
+
+
+AI_REQUEST_LIMIT = 5
+AI_REQUEST_WINDOW = 60
 
 
 def ai_recommendations(request):
@@ -37,6 +42,26 @@ def ai_recommendations(request):
             },
             status=400,
         )
+
+    rate_limit_key = f"ai_recommendations:{request.user.pk}"
+    request_count = cache.get(rate_limit_key, 0)
+
+    if request_count >= AI_REQUEST_LIMIT:
+        return JsonResponse(
+            {
+                "error": (
+                    "Too many AI recommendation requests. "
+                    "Please try again shortly."
+                )
+            },
+            status=429,
+        )
+
+    cache.set(
+        rate_limit_key,
+        request_count + 1,
+        AI_REQUEST_WINDOW,
+    )
 
     history = get_highest_rated_history(request.user)
     favorite_titles = [

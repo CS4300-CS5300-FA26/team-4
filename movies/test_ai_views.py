@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -10,6 +11,8 @@ from .models import Movie, WatchlistItem
 
 class AIRecommendationViewTest(TestCase):
     def setUp(self):
+        cache.clear()
+
         User = get_user_model()
 
         self.user = User.objects.create_user(
@@ -127,3 +130,32 @@ class AIRecommendationViewTest(TestCase):
             response.json()["error"],
             "AI recommendations are unavailable right now.",
         )
+
+    @patch("movies.ai_views.llm_recommendations")
+    def test_limits_ai_requests_per_user(
+        self,
+        mock_recommendations,
+    ):
+        mock_recommendations.return_value = {
+            "movies": [],
+            "suggested": 0,
+            "dropped": 0,
+        }
+
+        self.client.force_login(self.user)
+
+        for _ in range(5):
+            response = self.client.post(
+                reverse("ai_recommendations"),
+                {"prompt": "Recommend something"},
+            )
+
+            self.assertEqual(response.status_code, 200)
+
+        response = self.client.post(
+            reverse("ai_recommendations"),
+            {"prompt": "Recommend something"},
+        )
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(mock_recommendations.call_count, 5)
