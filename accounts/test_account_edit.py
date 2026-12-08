@@ -1,4 +1,4 @@
-"""Unit and integration tests for User Story D-11 (Edit Account Details)."""
+"""Unit and integration tests for User Story D-11."""
 
 import tempfile
 
@@ -59,7 +59,6 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertRedirects(response, reverse("edit_account"))
-
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "updated@example.com")
 
@@ -72,7 +71,6 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "original@example.com")
 
@@ -92,7 +90,6 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertRedirects(response, reverse("edit_account"))
-
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(new_pass))
         self.assertTrue(response.wsgi_request.user.is_authenticated)
@@ -111,7 +108,6 @@ class AccountEditViewsTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.password))
 
@@ -164,7 +160,7 @@ class ProfilePictureTest(TestCase):
         """Uploaded profile picture persists on the profile."""
         upload = SimpleUploadedFile(
             "profile.png",
-            b"fake image data",
+            b"\x89PNG\r\n\x1a\nvalid image data",
             content_type="image/png",
         )
 
@@ -186,6 +182,40 @@ class ProfilePictureTest(TestCase):
             "profile.txt",
             b"not an image",
             content_type="text/plain",
+        )
+
+        response = self.client.post(
+            reverse("edit_profile_picture"),
+            {"profile_picture": upload},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        profile = Profile.objects.get(user=self.user)
+        self.assertFalse(profile.profile_picture)
+
+    def test_profile_picture_rejects_fake_image(self):
+        upload = SimpleUploadedFile(
+            "profile.png",
+            b"this is not actually a png",
+            content_type="image/png",
+        )
+
+        response = self.client.post(
+            reverse("edit_profile_picture"),
+            {"profile_picture": upload},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        profile = Profile.objects.get(user=self.user)
+        self.assertFalse(profile.profile_picture)
+
+    def test_profile_picture_rejects_large_file(self):
+        upload = SimpleUploadedFile(
+            "profile.png",
+            b"\x89PNG\r\n\x1a\n" + b"x" * (5 * 1024 * 1024),
+            content_type="image/png",
         )
 
         response = self.client.post(
