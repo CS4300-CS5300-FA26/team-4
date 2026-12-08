@@ -6,7 +6,7 @@ from django.conf import settings
 from .services import _clean_year, _get, build_search_results
 
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
-DEFAULT_MODEL = "gpt-4o-mini"
+DEFAULT_MODEL = "gpt-6-luna"
 LLM_TIMEOUT = 30  # seconds
 MAX_PROMPT_LENGTH = 500
 MAX_TITLE_LENGTH = 100
