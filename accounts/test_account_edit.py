@@ -109,6 +109,6 @@ class AccountEditViewsTest(TestCase):
         email_page = self.client.get(reverse("edit_email"))
         self.assertContains(
             email_page,
-            f"<p><strong>Current email</strong> {self.user.email}</p>",
+            f"<p><strong>Current email:</strong> {self.user.email}</p>",
             html=True,
         )
