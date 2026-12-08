@@ -36,7 +36,8 @@ ON_RENDER = os.environ.get("RENDER") == "true"
 ON_AZURE = bool(os.environ.get("WEBSITE_HOSTNAME"))
 IN_PRODUCTION = ON_RENDER or ON_AZURE
 TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "")
-
+OPENAI_API_KEY = os.environ.get("OPEN_API_KEY", "")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-6-luna")
 
 if IN_PRODUCTION:
     SECRET_KEY = os.environ["SECRET_KEY"]
