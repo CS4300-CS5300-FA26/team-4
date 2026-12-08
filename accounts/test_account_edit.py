@@ -260,3 +260,48 @@ class ProfilePictureTest(TestCase):
 
         profile = Profile.objects.get(user=self.user)
         self.assertFalse(profile.profile_picture)
+
+    def test_replacing_profile_picture_deletes_old_file(self):
+        valid_gif = (
+            b"GIF89a\x01\x00\x01\x00\x80\x00\x00"
+            b"\x00\x00\x00\xff\xff\xff!\xf9\x04\x01"
+            b"\x00\x00\x00\x00,\x00\x00\x00\x00\x01"
+            b"\x00\x01\x00\x00\x02\x02D\x01\x00;"
+        )
+
+        first_upload = SimpleUploadedFile(
+            "first.gif",
+            valid_gif,
+            content_type="image/gif",
+        )
+
+        self.client.post(
+            reverse("edit_profile_picture"),
+            {"profile_picture": first_upload},
+        )
+
+        profile = Profile.objects.get(user=self.user)
+        old_name = profile.profile_picture.name
+        storage = profile.profile_picture.storage
+
+        self.assertTrue(storage.exists(old_name))
+
+        second_upload = SimpleUploadedFile(
+            "second.gif",
+            valid_gif,
+            content_type="image/gif",
+        )
+
+        response = self.client.post(
+            reverse("edit_profile_picture"),
+            {"profile_picture": second_upload},
+        )
+
+        self.assertRedirects(response, reverse("edit_account"))
+
+        profile.refresh_from_db()
+
+        self.assertFalse(storage.exists(old_name))
+        self.assertTrue(
+            storage.exists(profile.profile_picture.name)
+        )

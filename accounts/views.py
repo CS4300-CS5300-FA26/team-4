@@ -31,6 +31,7 @@ class RegisterView(CreateView):
         try:
             with transaction.atomic():
                 self.object = form.save()
+
         except IntegrityError as exc:
             cause = getattr(exc, "__cause__", None)
             diag = getattr(cause, "diag", None)
@@ -150,6 +151,8 @@ def edit_profile_picture_view(request):
     )
 
     if request.method == "POST":
+        old_picture_name = profile.profile_picture.name
+
         form = EditProfilePictureForm(
             request.POST,
             request.FILES,
@@ -158,6 +161,14 @@ def edit_profile_picture_view(request):
 
         if form.is_valid():
             form.save()
+
+            if (
+                old_picture_name
+                and old_picture_name != profile.profile_picture.name
+            ):
+                profile.profile_picture.storage.delete(
+                    old_picture_name
+                )
 
             messages.success(
                 request,
