@@ -6,6 +6,7 @@ from PIL import Image, UnidentifiedImageError
 
 
 MAX_PROFILE_PICTURE_SIZE = 5 * 1024 * 1024
+MAX_PROFILE_PICTURE_DIMENSION = 4096
 
 
 def validate_profile_picture(file):
@@ -14,8 +15,21 @@ def validate_profile_picture(file):
 
     try:
         image = Image.open(file)
+
+        if (
+            image.width > MAX_PROFILE_PICTURE_DIMENSION
+            or image.height > MAX_PROFILE_PICTURE_DIMENSION
+        ):
+            raise ValidationError(
+                "Profile picture dimensions must be 4096x4096 pixels or smaller."
+            )
+
         image.verify()
-    except (UnidentifiedImageError, OSError):
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError,
+    ):
         raise ValidationError("Upload a valid image file.")
 
     file.seek(0)

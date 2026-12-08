@@ -1,11 +1,13 @@
 """Unit and integration tests for User Story D-11."""
 
 import tempfile
+from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from .models import Profile
 
@@ -226,6 +228,26 @@ class ProfilePictureTest(TestCase):
         upload = SimpleUploadedFile(
             "profile.png",
             b"\x89PNG\r\n\x1a\n" + b"x" * (5 * 1024 * 1024),
+            content_type="image/png",
+        )
+
+        response = self.client.post(
+            reverse("edit_profile_picture"),
+            {"profile_picture": upload},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        profile = Profile.objects.get(user=self.user)
+        self.assertFalse(profile.profile_picture)
+
+    def test_profile_picture_rejects_large_dimensions(self):
+        image_file = BytesIO()
+        Image.new("RGB", (4097, 1)).save(image_file, format="PNG")
+
+        upload = SimpleUploadedFile(
+            "wide.png",
+            image_file.getvalue(),
             content_type="image/png",
         )
 
