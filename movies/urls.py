@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import ai_views, views
 
 
 urlpatterns = [
@@ -70,5 +70,11 @@ urlpatterns = [
         'recommendations/browse/',
         views.recommendations_page,
         name='recommendations_page',
+    ),
+
+    path(
+        'recommendations/ai/',
+        ai_views.ai_recommendations,
+        name='ai_recommendations',
     ),
 ]
