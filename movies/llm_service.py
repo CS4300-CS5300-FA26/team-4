@@ -119,7 +119,7 @@ def _is_id(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def find_on_tmdb(suggestion):
+def find_on_tmdb(suggestion, deadline=None):
     """The TMDB movie whose title matches the suggestion, or None.
 
     Tries the suggested year first (if any), then any year, because an
@@ -134,6 +134,8 @@ def find_on_tmdb(suggestion):
         with_year = {**base, "primary_release_year": suggestion["year"]}
         attempts.insert(0, with_year)
     for params in attempts:
+        if deadline is not None and time.monotonic() > deadline:
+            return None
         data = _get("/search/movie", params)
         results = data.get("results") if isinstance(data, dict) else None
         for movie in results if isinstance(results, list) else []:
@@ -169,14 +171,11 @@ def llm_recommendations(prompt, favorite_titles=(), exclude_ids=(),
     result["suggested"] = len(suggestions)
 
     found = {}
-    started = time.monotonic()
+    deadline = time.monotonic() + LOOKUP_BUDGET
     for suggestion in suggestions:
         if len(found) >= limit:
             break
-        if time.monotonic() - started > LOOKUP_BUDGET:
-            result["dropped"] += 1
-            continue
-        movie = find_on_tmdb(suggestion)
+        movie = find_on_tmdb(suggestion, deadline)
         if movie is None:
             result["dropped"] += 1
         elif movie["id"] not in skip:

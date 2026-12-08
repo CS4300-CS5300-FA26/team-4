@@ -378,3 +378,18 @@ class LlmRecommendationsTest(TestCase):
         self.assertEqual(result["suggested"], 3)
         self.assertEqual(result["dropped"], 2)
         self.assertEqual(mock_get.call_count, 1)
+
+    @patch("movies.llm_service.time.monotonic")
+    @patch("movies.services.requests.get")
+    @patch("movies.llm_service.requests.post")
+    def test_deadline_skips_any_year_retry(self, mock_post, mock_get,
+                                           mock_clock):
+        mock_post.return_value = llm_reply(suggestions_json(
+            ("Inception", 2010)))
+        mock_get.return_value = fake_response({"results": []})
+        # Deadline set, first search allowed, then the retry is past it.
+        mock_clock.side_effect = [0, 1, LOOKUP_BUDGET + 1]
+        result = llm_recommendations("smart thrillers")
+        self.assertEqual(result["movies"], [])
+        self.assertEqual(result["dropped"], 1)
+        self.assertEqual(mock_get.call_count, 1)
