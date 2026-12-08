@@ -14,7 +14,7 @@ MAX_TITLE_LENGTH = 100
 MAX_FAVORITES = 5
 MAX_SUGGESTIONS = 8  # titles we ask the LLM for
 DEFAULT_LIMIT = 5
-LOOKUP_BUDGET = 20  # seconds for all TMDB checks combined
+LOOKUP_BUDGET = 20  # seconds; soft limit, one request may overrun it
 
 SYSTEM_PROMPT = (
     "You recommend movies. Reply with JSON only, in exactly this shape: "
