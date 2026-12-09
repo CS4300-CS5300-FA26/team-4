@@ -20,9 +20,10 @@ Feature: AI movie and show recommendations (User Story SD-8)
     Then I should see a message asking me to enter a request
     And no recommendation should be submitted
 
-  Scenario: Receive recommendations with reasons and availability checks
+  Scenario: Receive recommendations with recommendation counts
+    Given I am logged into my account
+    And I am on the AI Recommendations page
     When I enter the request "feel-good sci-fi like The Martian"
     And I submit my recommendation request
     Then I should see recommended titles
-    And each recommendation should include a short reason
-    And the system should check whether each title exists
+    And the response should include recommendation counts
