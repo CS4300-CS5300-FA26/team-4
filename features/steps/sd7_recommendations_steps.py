@@ -5,6 +5,8 @@ from unittest.mock import patch
 from movies.models import Movie, WatchlistItem
 
 # helper function
+
+
 def create_sd7_movie(context, title, tmdb_id, watched=False, rating=None):
     movie = Movie.objects.create(
         title=title,
@@ -29,6 +31,8 @@ def create_sd7_movie(context, title, tmdb_id, watched=False, rating=None):
     return movie
 
 # --- Mock TMDB recommendation responses ---
+
+
 def mock_recommendations():
     return {
         'results': [
@@ -50,6 +54,8 @@ def mock_recommendations():
     }
 
 # --- Recommendations are displayed based on watchlist or viewing history ---
+
+
 @given('I have titles in my watchlist or viewing history')
 def add_watchlist_history(context):
     context.sd7_seed_movie = create_sd7_movie(
@@ -59,6 +65,7 @@ def add_watchlist_history(context):
         watched=True,
         rating=9
     )
+
 
 @when('I open the Recommendations page')
 def open_recommendations(context):
@@ -73,6 +80,7 @@ def open_recommendations(context):
         reverse('personalized_recommendations')
     )
 
+
 @then('I should see a list of recommended titles')
 def verify_recommendations(context):
     context.test.assertEqual(context.response.status_code, 200)
@@ -82,12 +90,14 @@ def verify_recommendations(context):
     context.test.assertTrue(data['has_history'])
     context.test.assertGreater(len(data['movies']), 0)
 
+
 @then('each recommendation should display a title')
 def verify_recommendation_titles(context):
     data = context.response.json()
 
     for movie in data['movies']:
         context.test.assertTrue(movie['title'].strip())
+
 
 @then('each recommendation should have accurate movie or show information')
 def verify_recommendation_information(context):
@@ -115,6 +125,8 @@ def verify_recommendation_information(context):
     context.test.assertTrue(first_movie['add_url'])
 
 # --- Recommendations load without errors when I have rated titles ---
+
+
 @given('I have rated a movie or show')
 def rate_movie(context):
     context.sd7_rated_movie = create_sd7_movie(
@@ -125,9 +137,11 @@ def rate_movie(context):
         rating=9
     )
 
+
 @then('the recommendations page should load successfully')
 def verify_recommendations_load(context):
     context.test.assertEqual(context.response.status_code, 200)
+
 
 @then('I should see recommended titles without errors')
 def verify_recommendations_no_errors(context):
@@ -141,6 +155,8 @@ def verify_recommendations_no_errors(context):
         context.test.assertTrue(movie['detail_url'])
 
 # --- Recommended for You section appears on the recommendations page ---
+
+
 @given('I have watched and rated several titles')
 def create_watched_rated_titles(context):
     context.sd7_rated_movies = [
@@ -158,6 +174,7 @@ def create_watched_rated_titles(context):
         ),
     ]
 
+
 @when('I open the Home page')
 def open_home_for_recommendations(context):
     context.response = context.test.client.get(
@@ -171,6 +188,7 @@ def open_home_for_recommendations(context):
         'data-recommendations-url'
     )
 
+
 @then('I should see a Recommended for You section')
 def verify_recommended_section(context):
     context.test.assertEqual(context.response.status_code, 200)
@@ -179,6 +197,7 @@ def verify_recommended_section(context):
         context.response,
         'Recommended for You'
     )
+
 
 @then('the section should contain recommended titles')
 def verify_recommended_section_titles(context):

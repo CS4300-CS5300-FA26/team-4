@@ -16,13 +16,24 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='WatchlistItem',
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('id', models.BigAutoField(auto_created=True,
+                 primary_key=True, serialize=False, verbose_name='ID')),
                 ('added_at', models.DateTimeField(auto_now_add=True)),
-                ('movie', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='movies.movie')),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
+                ('movie', models.ForeignKey(
+                    on_delete=django.db.models.deletion.CASCADE,
+                    to='movies.movie',
+                    )),
+                ('user', models.ForeignKey(
+                    on_delete=django.db.models.deletion.CASCADE,
+                    to=settings.AUTH_USER_MODEL,
+                    )),
             ],
-            options={
-                'constraints': [models.UniqueConstraint(fields=('user', 'movie'), name='unique_user_movie_watchlist')],
+            options={'constraints': [
+                models.UniqueConstraint(
+                    fields=('user', 'movie'),
+                    name='unique_user_movie_watchlist',
+                    )
+                ],
             },
         ),
     ]

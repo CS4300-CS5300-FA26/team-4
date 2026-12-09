@@ -2,13 +2,14 @@ import os
 
 os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings_test"
 
-import django
+import django  # noqa: E402
 django.setup()
 
-from django.core import mail
-from django.core.mail import get_connection
-from django.test import Client, SimpleTestCase
-from movies.models import Movie
+from django.core import mail  # noqa: E402
+from django.core.mail import get_connection  # noqa: E402
+from django.test import Client, SimpleTestCase  # noqa: E402
+from movies.models import Movie  # noqa: E402
+
 
 def before_scenario(context, scenario):
     get_connection()
@@ -17,6 +18,7 @@ def before_scenario(context, scenario):
     # create the Django test client
     context.test = SimpleTestCase()
     context.test.client = Client()
+
 
 def after_scenario(context, scenario):
     sd7_ids = getattr(context, 'sd7_created_movie_ids', [])

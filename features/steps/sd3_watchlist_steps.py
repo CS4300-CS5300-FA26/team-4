@@ -4,7 +4,9 @@ from django.urls import reverse
 from movies.models import Movie, WatchlistItem
 import uuid
 
-# --- Add a title to my watchlist --- 
+# --- Add a title to my watchlist ---
+
+
 @given('I am logged in')
 def step_logged_in(context):
     unique_id = uuid.uuid4().hex[:8]
@@ -17,6 +19,7 @@ def step_logged_in(context):
 
     context.test.client.force_login(context.user)
 
+
 @given('a movie exists that is not in my watchlist')
 def step_movie_not_in_watchlist(context):
     context.movie = Movie.objects.create(
@@ -25,11 +28,13 @@ def step_movie_not_in_watchlist(context):
         release_year=2024
     )
 
+
 @when('I add the movie to my watchlist')
 def step_add_movie(context):
     context.response = context.test.client.post(
         reverse('add_to_watchlist', args=[context.movie.pk])
     )
+
 
 @then('the movie should appear in my watchlist')
 def step_movie_appears(context):
@@ -43,6 +48,7 @@ def step_movie_appears(context):
         1
     )
 
+
 @then('the movie should be saved to my account')
 def step_movie_saved_to_account(context):
     item = WatchlistItem.objects.get(
@@ -53,7 +59,9 @@ def step_movie_saved_to_account(context):
     context.test.assertEqual(item.user_id, context.user.pk)
     context.test.assertEqual(item.movie_id, context.movie.pk)
 
-# --- Prevent duplicate watchlist entries --- 
+# --- Prevent duplicate watchlist entries ---
+
+
 @given('a movie is already in my watchlist')
 def step_movie_already_in_watchlist(context):
     context.movie = Movie.objects.create(
@@ -67,11 +75,13 @@ def step_movie_already_in_watchlist(context):
         movie=context.movie
     )
 
+
 @when('I add the same movie again')
 def step_add_same_movie_again(context):
     context.response = context.test.client.post(
         reverse('add_to_watchlist', args=[context.movie.pk])
     )
+
 
 @then('the movie should appear only once in my watchlist')
 def step_movie_only_once(context):
@@ -84,6 +94,7 @@ def step_movie_only_once(context):
         ).count(),
         1
     )
+
 
 @then('I should see a message that the movie is already on my list')
 def step_duplicate_message(context):

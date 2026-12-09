@@ -2,7 +2,7 @@ import logging
 import requests
 
 from django.http import Http404, HttpResponseNotAllowed, JsonResponse
-from django.shortcuts import get_object_or_404, render, redirect
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
 from django.db import transaction
@@ -89,6 +89,7 @@ def movie_list(request):
         'movies/movie_list.html',
         context,
     )
+
 
 def movie_search(request):
     form = MovieSearchForm(request.GET or None)
@@ -201,6 +202,7 @@ def movie_search(request):
         context,
     )
 
+
 def add_search_movie_to_watchlist(request, tmdb_id):
     if not request.user.is_authenticated:
         return JsonResponse(
@@ -283,6 +285,7 @@ def add_search_movie_to_watchlist(request, tmdb_id):
         status=201 if created else 200,
     )
 
+
 def add_to_watchlist(request, movie_id):
     if not request.user.is_authenticated:
         return JsonResponse(
@@ -320,6 +323,7 @@ def add_to_watchlist(request, movie_id):
         status=201
     )
 
+
 def remove_from_watchlist(request, movie_id):
     if not request.user.is_authenticated:
         return JsonResponse(
@@ -342,6 +346,7 @@ def remove_from_watchlist(request, movie_id):
         {'message': 'Movie removed from your watchlist.'},
         status=200,
     )
+
 
 def update_watchlist_item(request, movie_id):
     if not request.user.is_authenticated:
@@ -435,11 +440,12 @@ def viewing_stats(request):
 def recommendations_page(request):
     if not request.user.is_authenticated:
         return redirect_to_login(request.get_full_path())
-    
+
     return render(
         request,
         'movies/recommendations.html',
     )
+
 
 def personalized_recommendations(request):
     if not request.user.is_authenticated:
@@ -505,6 +511,7 @@ def personalized_recommendations(request):
         'has_history': True,
     })
 
+
 def recommendation_history(request):
     if not request.user.is_authenticated:
         return JsonResponse(
@@ -527,7 +534,7 @@ def movie_detail(request, tmdb_id):
 
     if request.GET.get('search'):
         search_url += '?' + request.GET['search']
-    
+
     try:
         data = fetch_movie(tmdb_id)
 

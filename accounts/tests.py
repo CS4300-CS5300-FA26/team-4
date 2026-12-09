@@ -98,6 +98,7 @@ class HomeWatchlistTest(TestCase):
             "Your watchlist is empty"
         )
 
+
 # check that the email is saved in database
 class RegistrationEmailTests(TestCase):
     def test_registration_saves_submitted_email(self):
@@ -112,13 +113,12 @@ class RegistrationEmailTests(TestCase):
                 "password2": "StrongTestPassword2026!",
             },
         )
-        
         self.assertEqual(response.status_code, 302)
 
         User = get_user_model()
         user = User.objects.get(username="persistuser")
-        
         self.assertEqual(user.email, email)
+
 
 class AccountAuthTests(TestCase):
     def test_register_view_creates_user_and_logs_in(self):
@@ -134,8 +134,13 @@ class AccountAuthTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(get_user_model().objects.filter(username='newuser').exists())
-        self.assertTrue(response.context['user'].is_authenticated)
+        self.assertTrue(
+            get_user_model().objects.filter(
+                username='newuser').exists()
+        )
+        self.assertTrue(
+            response.context['user'].is_authenticated
+        )
         self.assertRedirects(response, reverse('home'))
 
     def test_login_view_authenticates_existing_user(self):

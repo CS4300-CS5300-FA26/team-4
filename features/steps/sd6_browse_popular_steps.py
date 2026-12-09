@@ -3,6 +3,8 @@ from django.urls import reverse
 from unittest.mock import patch
 
 # helper function
+
+
 def create_popular_movies():
     """Create mock TMDB popular movie results."""
 
@@ -23,9 +25,11 @@ def create_popular_movies():
         'total_pages': 1,
     }
 
+
 @given('I am on the Home page')
 def visit_home_page(context):
-    context.home_url = reverse('movie_list') # might need to change
+    context.home_url = reverse('movie_list')  # might need to change
+
 
 @when('the page loads')
 def page_loads(context):
@@ -40,15 +44,20 @@ def page_loads(context):
     context.test.assertEqual(context.response.status_code, 200)
 
 # --- Popular titles are displayed when the home page loads ---
+
+
 @then('I should see a Popular section')
 def verify_popular_section(context):
     context.test.assertContains(context.response, 'Trending this week')
+
 
 @then('I should see a list of currently popular titles')
 def verify_popular_titles(context):
     context.test.assertContains(context.response, 'SD6 Popular Movie 1')
 
 # --- Popular row displays at least 10 titles with posters ---
+
+
 @then('the Popular row should contain at least 10 titles')
 def verify_popular_count(context):
     html = context.response.content.decode()
@@ -61,7 +70,7 @@ def verify_popular_count(context):
         f"Expected at least 10 popular titles, but found {movie_count}."
     )
 
-@then('each popular title should have a poster')
+
 @then('each popular title should have a poster')
 def verify_popular_posters(context):
     html = context.response.content.decode()
@@ -75,10 +84,9 @@ def verify_popular_posters(context):
         f"Expected {movie_count} posters, but found {poster_count}."
     )
 
+
 @then('each popular title should have a title displayed')
 def verify_popular_title_names(context):
-    html = context.response.content.decode()
-
     for movie in context.popular_movies['results']:
         title = movie['title']
 
@@ -89,6 +97,8 @@ def verify_popular_title_names(context):
         )
 
 # --- Selecting a popular title opens its details page ---
+
+
 @when('I select a popular title')
 def select_popular_title(context):
     first_movie = context.popular_movies['results'][0]
@@ -122,12 +132,14 @@ def select_popular_title(context):
     ):
         context.response = context.test.client.get(detail_url)
 
+
 @then("I should be taken to that title's details page")
 def verify_popular_detail_page(context):
     context.test.assertEqual(
         context.response.status_code,
         200
     )
+
 
 @then("I should see the selected title's details")
 def verify_selected_title_details(context):

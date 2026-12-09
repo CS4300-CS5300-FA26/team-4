@@ -7,6 +7,7 @@ from PIL import Image
 import uuid
 from accounts.models import Profile
 
+
 @given("I have an account")
 def step_have_account(context):
     unique_id = uuid.uuid4().hex[:8]
@@ -30,15 +31,19 @@ def step_have_account(context):
     context.add_cleanup(cleanup_account)
 
 # --- View available account details to edit ---
+
+
 @when("I click edit account details")
 def step_click_edit_account(context):
     context.response = context.test.client.get(
-        reverse("edit_account") # check later
+        reverse("edit_account")  # check later
     )
+
 
 @then("I should see a list of details I can change")
 def step_see_edit_options(context):
     context.test.assertEqual(context.response.status_code, 200)
+
 
 @then("the list should include email, profile picture, and password")
 def step_see_account_fields(context):
@@ -46,29 +51,36 @@ def step_see_account_fields(context):
         context.test.assertContains(context.response, field)
 
 # --- Edit and save email ---
+
+
 @when("I click edit email")
 def step_click_edit_email(context):
     context.response = context.test.client.get(
-        reverse("edit_email") # check later
+        reverse("edit_email")  # check later
     )
+
 
 @then("I should see a place to enter a new email")
 def step_see_email_form(context):
     context.test.assertEqual(context.response.status_code, 200)
     context.test.assertContains(context.response, 'name="email"')
 
+
 @when("I enter a new email address")
 def step_enter_new_email(context):
     context.new_email = f"updated_{uuid.uuid4().hex[:8]}@example.com"
 
+
 @when("I save my email changes")
 def step_save_email(context):
     context.response = context.test.client.post(
-        reverse("edit_email"), # check later
+        reverse("edit_email"),  # check later
         {"email": context.new_email}
     )
 
 # --- Edit and save profile picture ---
+
+
 @then("I should see my updated email on my profile")
 def step_verify_updated_email(context):
     context.user.refresh_from_db()
@@ -90,16 +102,19 @@ def step_verify_updated_email(context):
         context.new_email,
     )
 
+
 @when("I click edit profile picture")
 def step_click_edit_picture(context):
     context.response = context.test.client.get(
-        reverse("edit_profile_picture") # check later
+        reverse("edit_profile_picture")  # check later
     )
+
 
 @then("I should see a place to upload a new profile picture")
 def step_see_picture_form(context):
     context.test.assertEqual(context.response.status_code, 200)
     context.test.assertContains(context.response, 'type="file"')
+
 
 @when("I upload a new profile picture")
 def step_upload_picture(context):
@@ -166,38 +181,44 @@ def step_verify_picture(context):
         picture_response.status_code,
         200,
     )
-    
+
     context.test.assertEqual(
         picture_response["Content-Type"],
         "image/png",
     )
 
 # --- Edit and save password ---
+
+
 @when("I click edit password")
 def step_click_edit_password(context):
     context.response = context.test.client.get(
-        reverse("edit_password") # check later
+        reverse("edit_password")  # check later
     )
+
 
 @then("I should see a place to enter a new password")
 def step_see_password_form(context):
     context.test.assertEqual(context.response.status_code, 200)
     context.test.assertContains(context.response, 'name="new_password1"')
 
+
 @when("I enter a new password")
 def step_enter_new_password(context):
     context.new_password = "NewSecurePassword456!"
 
+
 @when("I save my password changes")
 def step_save_password(context):
     context.response = context.test.client.post(
-        reverse("edit_password"), # check later
+        reverse("edit_password"),  # check later
         {
             "old_password": "OldPassword123!",
             "new_password1": context.new_password,
             "new_password2": context.new_password,
         }
     )
+
 
 @then("my new password should work")
 def step_verify_new_password(context):
@@ -229,9 +250,12 @@ def step_verify_old_password(context):
     )
 
 # --- Unauthenticated users cannot view account edit pages ---
+
+
 @when("I log out")
 def step_log_out(context):
     context.test.client.logout()
+
 
 @then(
     "I should be redirected when I try to view or submit account changes"

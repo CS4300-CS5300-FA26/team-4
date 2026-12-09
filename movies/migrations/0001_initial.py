@@ -14,12 +14,17 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='Movie',
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('id', models.BigAutoField(auto_created=True,
+                 primary_key=True, serialize=False, verbose_name='ID')),
                 ('title', models.CharField(max_length=255)),
                 ('overview', models.TextField(blank=True)),
-                ('release_year', models.PositiveIntegerField(blank=True, null=True)),
+                (
+                    'release_year',
+                    models.PositiveIntegerField(blank=True, null=True),
+                    ),
                 ('poster_url', models.URLField(blank=True)),
-                ('tmdb_id', models.PositiveIntegerField(blank=True, null=True, unique=True)),
+                ('tmdb_id', models.PositiveIntegerField(
+                    blank=True, null=True, unique=True)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
             ],
             options={

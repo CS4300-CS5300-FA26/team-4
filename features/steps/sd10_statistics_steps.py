@@ -6,6 +6,8 @@ from movies.models import Movie, WatchlistItem
 from uuid import uuid4
 
 # helper function
+
+
 def create_sd10_movie(context, title, tmdb_id):
     movie = Movie.objects.create(
         title=title,
@@ -20,6 +22,8 @@ def create_sd10_movie(context, title, tmdb_id):
     return movie
 
 # --- View total watched titles and genre statistics ---
+
+
 @given('I have marked several titles as watched')
 def create_watched_titles(context):
     # Generate unique TMDB IDs for this scenario.
@@ -84,11 +88,13 @@ def create_watched_titles(context):
 
     context.expected_watched_count = 2
 
+
 @when('I open the Statistics page')
 def open_statistics(context):
     context.response = context.test.client.get(
         reverse('viewing_stats')
     )
+
 
 @then('I should see my total number of watched titles')
 def verify_watched_count(context):
@@ -100,6 +106,7 @@ def verify_watched_count(context):
         data['total_watched'],
         context.expected_watched_count
     )
+
 
 @then('I should see statistics about the genres I watch most')
 def verify_genre_statistics(context):
@@ -115,6 +122,7 @@ def verify_genre_statistics(context):
 
     context.test.assertEqual(data['top_genre'], 'Action')
 
+
 @then('my genre statistics should be returned as structured data')
 def verify_genre_data_structure(context):
     data = context.response.json()
@@ -127,6 +135,8 @@ def verify_genre_data_structure(context):
         context.test.assertIsInstance(genre['count'], int)
 
 # --- View the statistics dashboard on the Watchlist page ---
+
+
 @when('I open my Watchlist page')
 def open_watchlist_page(context):
     watchlist_url = reverse('home')
@@ -143,6 +153,7 @@ def open_watchlist_page(context):
         200
     )
 
+
 @then('I should see the statistics dashboard')
 def verify_statistics_dashboard(context):
     context.test.assertEqual(
@@ -156,6 +167,7 @@ def verify_statistics_dashboard(context):
     context.test.assertIn('data-stats-url=', html)
     context.test.assertIn('data-stat="total_watched"', html)
 
+
 @then('I should see the watched genre chart')
 def verify_watched_genre_chart(context):
     html = context.response.content.decode('utf-8')
@@ -165,6 +177,7 @@ def verify_watched_genre_chart(context):
         'aria-label="Watched movies by genre"',
         html
     )
+
 
 @then('the dashboard styles and script should be included')
 def verify_dashboard_assets(context):

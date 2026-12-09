@@ -9,7 +9,10 @@ from . import views
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
     path('register/', RegisterView.as_view(), name='register'),
-    path('login/', LoginView.as_view(template_name='accounts/login.html'), name='login'),
+    path('login/', LoginView.as_view(
+        template_name='accounts/login.html'),
+        name='login'
+    ),
     path('logout/', LogoutView.as_view(), name='logout'),
 
     # D-2 Password Reset Routes
@@ -24,14 +27,22 @@ urlpatterns = [
         template_name='accounts/password_reset_done.html'
     ), name='password_reset_done'),
 
-    path('password-reset-confirm/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
-        template_name='accounts/password_reset_confirm.html',
-        success_url=reverse_lazy('password_reset_complete')
-    ), name='password_reset_confirm'),
+    path(
+        'password-reset-confirm/<uidb64>/<token>/',
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name='accounts/password_reset_confirm.html',
+            success_url=reverse_lazy('password_reset_complete')
+        ),
+        name='password_reset_confirm'
+    ),
 
-    path('password-reset-complete/', auth_views.PasswordResetCompleteView.as_view(
-        template_name='accounts/password_reset_complete.html'
-    ), name='password_reset_complete'),
+    path(
+        'password-reset-complete/',
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name='accounts/password_reset_complete.html'
+        ),
+        name='password_reset_complete'
+    ),
 
     path("edit/", views.edit_account_view, name="edit_account"),
     path("edit/email/", views.edit_email_view, name="edit_email"),
