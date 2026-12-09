@@ -28,6 +28,7 @@ MOCK_AI_RESULTS = {
 
 # helper function - mock the AI service
 
+
 def mock_ai_recommendations(context):
     context.ai_patcher = patch(
         "movies.ai_views.llm_recommendations",
@@ -110,6 +111,8 @@ def step_recommendations_match_prompt(context):
     )
 
 # --- Submit an empty recommendation request ---
+
+
 @when("I submit my recommendation request without entering text")
 def step_submit_empty_request(context):
     mock_ai_recommendations(context)
@@ -135,6 +138,8 @@ def step_no_recommendation_submitted(context):
     context.test.assertFalse(context.mock_ai.called)
 
 # --- Receive recommendations with reasons and availability checks ---
+
+
 @then("I should see recommended titles")
 def step_see_recommended_titles(context):
     context.test.assertEqual(context.response.status_code, 200)
@@ -151,6 +156,7 @@ def step_see_recommended_titles(context):
     ]
 
     context.test.assertEqual(actual_titles, expected_titles)
+
 
 @then("the response should include recommendation counts")
 def step_check_recommendation_counts(context):

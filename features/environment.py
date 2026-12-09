@@ -10,6 +10,7 @@ from django.core.mail import get_connection
 from django.test import Client, SimpleTestCase
 from movies.models import Movie
 
+
 def before_scenario(context, scenario):
     get_connection()
     mail.outbox.clear()
@@ -17,6 +18,7 @@ def before_scenario(context, scenario):
     # create the Django test client
     context.test = SimpleTestCase()
     context.test.client = Client()
+
 
 def after_scenario(context, scenario):
     sd7_ids = getattr(context, 'sd7_created_movie_ids', [])

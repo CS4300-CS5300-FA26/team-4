@@ -4,9 +4,12 @@ from django.urls import reverse
 import uuid
 
 # --- View complete movie details ---
+
+
 @given('a movie has poster, overview, cast, genres, ratings, and streaming information')
 def step_movie_has_details(context):
-    context.tmdb_id = int(uuid.uuid4().int % 1000000000) # generate unique tmdb id
+    context.tmdb_id = int(uuid.uuid4().int %
+                          1000000000)  # generate unique tmdb id
 
     context.tmdb_data = {
         'title': 'SD9 Test Movie',
@@ -26,6 +29,7 @@ def step_movie_has_details(context):
         },
     }
 
+
 @when('I open the movie details page')
 def step_open_movie_details(context):
     with patch(
@@ -36,12 +40,14 @@ def step_open_movie_details(context):
             reverse('movie_detail', args=[context.tmdb_id])
         )
 
+
 @then('I should see the movie poster')
 def step_see_movie_poster(context):
     context.test.assertContains(
         context.response,
         'https://image.tmdb.org/t/p/w500/test-poster.jpg'
     )
+
 
 @then('I should see the movie overview')
 def step_see_movie_overview(context):
@@ -50,12 +56,14 @@ def step_see_movie_overview(context):
         'A test overview for the movie.'
     )
 
+
 @then('I should see the cast and genres')
 def step_see_cast_and_genres(context):
     context.test.assertContains(context.response, 'Test Actor')
     context.test.assertContains(context.response, 'Test Actress')
     context.test.assertContains(context.response, 'Adventure')
     context.test.assertContains(context.response, 'Drama')
+
 
 @then('I should see ratings and streaming information')
 def step_see_ratings_and_streaming(context):
@@ -67,6 +75,8 @@ def step_see_ratings_and_streaming(context):
     )
 
 # --- Add a movie from its details page ---
+
+
 @given('I am viewing a movie details page')
 def step_viewing_movie_details(context):
     # Create a movie that can be added to the user's watchlist.
@@ -100,6 +110,8 @@ def step_viewing_movie_details(context):
         )
 
 # --- Open movie details from different pages ---
+
+
 @given('a movie is available from "{source}"')
 def step_movie_available_from_source(context, source):
     from movies.models import Movie
@@ -139,4 +151,5 @@ def step_select_movie(context):
 def step_see_movie_details_page(context):
     context.test.assertEqual(context.response.status_code, 200)
     context.test.assertContains(context.response, 'SD9 Test Movie')
-    context.test.assertContains(context.response, 'A test overview for the movie.')
+    context.test.assertContains(
+        context.response, 'A test overview for the movie.')

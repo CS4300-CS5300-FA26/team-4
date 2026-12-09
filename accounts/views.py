@@ -24,7 +24,6 @@ from .forms import (
 from .models import Profile
 
 
-
 class RegisterView(CreateView):
     form_class = CustomRegistrationForm
     template_name = "accounts/register.html"
@@ -145,6 +144,7 @@ def edit_email_view(request):
         },
     )
 
+
 @login_required(login_url="login")
 @require_safe
 @never_cache
@@ -164,7 +164,6 @@ def profile_picture_view(request):
     response = FileResponse(image)
     response["X-Content-Type-Options"] = "nosniff"
     return response
-
 
 
 @login_required

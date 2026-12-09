@@ -9,12 +9,15 @@ import uuid
 User = get_user_model()
 
 # --- Password reset send email ---
+
+
 @when('I click "Forgot Password"')
 def step_click_forgot_password(context):
     context.response = context.test.client.get(
         reverse("password_reset")
     )
     assert context.response.status_code == 200
+
 
 @given('I have an account with the email "{email}"')
 def step_account_with_email(context, email):
@@ -33,12 +36,14 @@ def step_account_with_email(context, email):
 
     context.old_password = "OldPassword123!"
 
+
 @given("I am on the password reset page")
 def step_on_password_reset_page(context):
     context.response = context.test.client.get(
         reverse("password_reset")
     )
     assert context.response.status_code == 200
+
 
 @when("I submit my registered email address")
 def step_submit_registered_email(context):
@@ -48,6 +53,8 @@ def step_submit_registered_email(context):
     )
 
 # can test registered or unregistered email
+
+
 @when('I submit the email "{email}"')
 def step_submit_email(context, email):
 
@@ -61,6 +68,7 @@ def step_submit_email(context, email):
         reverse("password_reset"),
         {"email": email}
     )
+
 
 @then("I should see a message saying a password reset link has been sent")
 def step_reset_link_confirmation(context):
@@ -78,10 +86,13 @@ def step_reset_link_confirmation(context):
         in context.response.content.lower()
     )
 
+
 @then("a password reset email should be sent to my email address")
 def step_email_sent_to_user(context):
-    assert len(mail.outbox) > 0 # send at least one email
-    assert context.user.email in mail.outbox[-1].to # make sure most recent email went to the user
+    assert len(mail.outbox) > 0  # send at least one email
+    # make sure most recent email went to the user
+    assert context.user.email in mail.outbox[-1].to
+
 
 @then('a password reset email should be sent to "{email}"')
 def step_email_sent_to_address(context, email):
@@ -99,6 +110,8 @@ def step_email_sent_to_address(context, email):
     )
 
 # --- Reset password using a valid reset link ---
+
+
 @given("I have requested a password reset")
 def step_request_password_reset(context):
     # test user
@@ -121,12 +134,13 @@ def step_request_password_reset(context):
     ]
     assert matching_emails, "Password reset email was not sent"
 
-    context.reset_email = matching_emails[-1] # save most recent email info
+    context.reset_email = matching_emails[-1]  # save most recent email info
+
 
 @given("I have opened a valid password reset link")
 def step_open_valid_reset_link(context):
 
-    import re # for finding patterns in text
+    import re  # for finding patterns in text
 
     # look for reset link in email
     links = re.findall(
@@ -137,7 +151,7 @@ def step_open_valid_reset_link(context):
 
     link = links[0].rstrip(".,)")
     path = urlparse(link).path
-    
+
     context.response = context.test.client.get(path, follow=True)
 
     assert context.response.status_code == 200, (
@@ -145,6 +159,7 @@ def step_open_valid_reset_link(context):
         f"Redirect chain: {context.response.redirect_chain}"
     )
     context.reset_path = context.response.request["PATH_INFO"]
+
 
 @when("I enter and submit a new valid password")
 def step_submit_new_password(context):
@@ -172,10 +187,12 @@ def step_submit_new_password(context):
 
     context.new_password = "NewPassword456!"
 
+
 @then("my password should be updated successfully")
 def step_password_updated(context):
     context.user.refresh_from_db()
     assert context.user.check_password(context.new_password)
+
 
 @then("I should be able to log in using my new password")
 def step_login_with_new_password(context):
@@ -184,6 +201,7 @@ def step_login_with_new_password(context):
         password=context.new_password
     )
     assert logged_in, "The new password did not work"
+
 
 @then("I should not be able to log in using my old password")
 def step_old_password_rejected(context):
@@ -194,6 +212,8 @@ def step_old_password_rejected(context):
     assert not logged_in, "The old password still works"
 
 # --- Account enumeration protection ---
+
+
 @when('I submit password reset requests for registered and unregistered email addresses')
 def submit_registered_and_unregistered_reset_requests(context):
 
@@ -216,13 +236,15 @@ def submit_registered_and_unregistered_reset_requests(context):
     # submit request using an unregistered email
     unregistered_response = context.test.client.post(
         reverse("password_reset"),
-        {"email": f"notregistered+{uuid.uuid4().hex[:8]}@example.com"}, # make sure email is unique
+        # make sure email is unique
+        {"email": f"notregistered+{uuid.uuid4().hex[:8]}@example.com"},
         follow=True
     )
 
     # save both responses for comparison
     context.registered_response = registered_response
     context.unregistered_response = unregistered_response
+
 
 @then('both requests should receive indistinguishable responses')
 def check_indistinguishable_responses(context):
@@ -238,6 +260,7 @@ def check_indistinguishable_responses(context):
 
     # compare response page content
     assert registered.content == unregistered.content
+
 
 @then('no password reset email should be sent for the unregistered address')
 def check_no_email_for_unregistered_address(context):

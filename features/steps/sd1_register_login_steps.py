@@ -4,10 +4,13 @@ from django.urls import reverse
 import uuid
 
 # --- Registration Steps ---
+
+
 @given('I am on the registration page')
 def step_impl(context):
     context.response = context.test.client.get(reverse('register'))
     context.test.assertEqual(context.response.status_code, 200)
+
 
 @when('I submit a valid username, email, and password')
 def step_impl(context):
@@ -28,6 +31,7 @@ def step_impl(context):
         form_data,
         follow=True
     )
+
 
 @then('a new account is created and I am taken to the home page')
 def step_impl(context):
@@ -51,6 +55,8 @@ def step_impl(context):
     context.test.assertRedirects(context.response, reverse('home'))
 
 # --- Login Steps ---
+
+
 @given('I have an existing account')
 def step_impl(context):
     unique_id = uuid.uuid4().hex[:8]
@@ -64,10 +70,12 @@ def step_impl(context):
         password='ValidPassword123!'
     )
 
+
 @given('I am on the login page')
 def step_impl(context):
     context.response = context.test.client.get(reverse('login'))
     assert context.response.status_code == 200
+
 
 @when('I submit my correct credentials')
 def step_impl(context):
@@ -81,6 +89,7 @@ def step_impl(context):
         follow=True
     )
 
+
 @then('I am logged in and see my personalized home page')
 def step_impl(context):
     # Check that the user is authenticated in the session
@@ -93,6 +102,8 @@ def step_impl(context):
     context.test.assertRedirects(context.response, reverse('home'))
 
 # --- Duplicate Registration ---
+
+
 @given('an account already exists with my email')
 def step_existing_email(context):
     unique_id = uuid.uuid4().hex[:8]
@@ -104,6 +115,7 @@ def step_existing_email(context):
         email=context.email,
         password='ValidPassword123!'
     )
+
 
 @when('I register using the same email')
 def step_register_duplicate(context):
@@ -122,12 +134,14 @@ def step_register_duplicate(context):
         follow=True
     )
 
+
 @then('I should see a duplicate email error')
 def step_duplicate_email_error(context):
     context.test.assertContains(
         context.response,
         "An account with this email already exists."
     )
+
 
 @then('the duplicate account should not be created')
 def step_duplicate_not_created(context):
@@ -143,6 +157,8 @@ def step_duplicate_not_created(context):
     )
 
 # --- Invalid Login Credentials ---
+
+
 @when('I log in with an incorrect password')
 def step_incorrect_password(context):
     form_data = {
@@ -155,13 +171,15 @@ def step_incorrect_password(context):
         form_data,
         follow=True
     )
-    
+
+
 @then('I should see an invalid login error')
 def step_invalid_login_error(context):
     context.test.assertContains(
         context.response,
         'Please enter a correct username and password'
     )
+
 
 @then('I should not be logged in')
 def step_not_logged_in(context):
