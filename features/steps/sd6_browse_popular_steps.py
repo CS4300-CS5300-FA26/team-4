@@ -72,7 +72,6 @@ def verify_popular_count(context):
 
 
 @then('each popular title should have a poster')
-@then('each popular title should have a poster')
 def verify_popular_posters(context):
     html = context.response.content.decode()
 
@@ -88,8 +87,6 @@ def verify_popular_posters(context):
 
 @then('each popular title should have a title displayed')
 def verify_popular_title_names(context):
-    html = context.response.content.decode()
-
     for movie in context.popular_movies['results']:
         title = movie['title']
 

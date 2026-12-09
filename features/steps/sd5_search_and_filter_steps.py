@@ -1,5 +1,4 @@
 from behave import given, when, then
-from behave.api.pending_step import StepNotImplementedError
 from django.urls import reverse
 from unittest.mock import patch
 
@@ -20,7 +19,7 @@ SAMPLE_RESULTS = {
     ],
 }
 
-# (helper function) submit a search while replacing the external TMDB request with sample data
+# Helper function to submit a search using sample TMDB data
 
 
 def submit_search(context, params):
@@ -147,7 +146,10 @@ def step_select_streaming_service(context):
     context.filters['provider'] = 'Netflix'
 
 
-@then('only titles available on the selected streaming service should be displayed')
+@then(
+    'only titles available on the selected streaming service '
+    'should be displayed'
+)
 def step_streaming_results(context):
     submit_search(context, context.filters)
 

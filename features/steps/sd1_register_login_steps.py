@@ -7,13 +7,13 @@ import uuid
 
 
 @given('I am on the registration page')
-def step_impl(context):
+def step_registration_page(context):
     context.response = context.test.client.get(reverse('register'))
     context.test.assertEqual(context.response.status_code, 200)
 
 
 @when('I submit a valid username, email, and password')
-def step_impl(context):
+def step_submit_valid_registration(context):
     unique_id = uuid.uuid4().hex[:8]
 
     context.username = f'newuser_{unique_id}'
@@ -34,7 +34,7 @@ def step_impl(context):
 
 
 @then('a new account is created and I am taken to the home page')
-def step_impl(context):
+def step_verify_account_created(context):
     # Verify the user exists in the database
     user_exists = User.objects.filter(
         username=context.username,
@@ -58,7 +58,7 @@ def step_impl(context):
 
 
 @given('I have an existing account')
-def step_impl(context):
+def step_create_existing_account(context):
     unique_id = uuid.uuid4().hex[:8]
 
     context.username = f'existinguser_{unique_id}'
@@ -72,13 +72,13 @@ def step_impl(context):
 
 
 @given('I am on the login page')
-def step_impl(context):
+def step_login_page(context):
     context.response = context.test.client.get(reverse('login'))
     assert context.response.status_code == 200
 
 
 @when('I submit my correct credentials')
-def step_impl(context):
+def step_submit_correct_credentials(context):
     form_data = {
         'username': context.username,
         'password': 'ValidPassword123!'
@@ -91,7 +91,7 @@ def step_impl(context):
 
 
 @then('I am logged in and see my personalized home page')
-def step_impl(context):
+def step_verify_logged_in(context):
     # Check that the user is authenticated in the session
     session = context.test.client.session
 
