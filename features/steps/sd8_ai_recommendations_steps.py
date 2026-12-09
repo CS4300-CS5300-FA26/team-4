@@ -89,7 +89,7 @@ def step_see_recommendations(context):
         context.test.assertIn(movie["title"], titles)
 
 
-@then("the recommendations should relate to my request")
+@then("my prompt should be sent to the AI service")
 def step_recommendations_match_prompt(context):
     context.mock_ai.assert_called_once()
 
