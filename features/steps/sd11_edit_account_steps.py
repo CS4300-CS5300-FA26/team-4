@@ -131,12 +131,45 @@ def step_verify_picture(context):
     context.test.assertTrue(
         context.user.profile.profile_picture
     )
+
     context.test.assertTrue(
         context.user.profile.profile_picture.name.endswith(".png")
     )
+
     context.test.assertRedirects(
         context.response,
         reverse("edit_account"),
+    )
+
+    # Visit the actual profile page.
+    context.response = context.test.client.get(reverse("home"))
+
+    context.test.assertEqual(
+        context.response.status_code,
+        200,
+    )
+
+    context.test.assertContains(
+        context.response,
+        'id="profile-picture"',
+    )
+    picture_url = reverse("profile_picture")
+
+    context.test.assertContains(
+        context.response,
+        f'src="{picture_url}"',
+    )
+
+    picture_response = context.test.client.get(picture_url)
+
+    context.test.assertEqual(
+        picture_response.status_code,
+        200,
+    )
+    
+    context.test.assertEqual(
+        picture_response["Content-Type"],
+        "image/png",
     )
 
 # --- Edit and save password ---
@@ -168,16 +201,31 @@ def step_save_password(context):
 
 @then("my new password should work")
 def step_verify_new_password(context):
-    context.user.refresh_from_db()
-    context.test.assertTrue(
-        context.user.check_password(context.new_password)
+    context.test.client.logout()
+
+    login_successful = context.test.client.login(
+        username=context.user.username,
+        password=context.new_password,
     )
+
+    context.test.assertTrue(
+        login_successful,
+        "The new password should allow the user to log in.",
+    )
+
 
 @then("my old password should no longer work")
 def step_verify_old_password(context):
-    context.user.refresh_from_db()
+    context.test.client.logout()
+
+    login_successful = context.test.client.login(
+        username=context.user.username,
+        password="OldPassword123!",
+    )
+
     context.test.assertFalse(
-        context.user.check_password("OldPassword123!")
+        login_successful,
+        "The old password should no longer allow the user to log in.",
     )
 
 # --- Unauthenticated users cannot view account edit pages ---
@@ -189,6 +237,20 @@ def step_log_out(context):
     "I should be redirected when I try to view or submit account changes"
 )
 def step_check_unauthenticated_access(context):
+    # Save the original account information.
+    context.user.refresh_from_db()
+    profile, created = Profile.objects.get_or_create(
+        user=context.user
+    )
+    profile.refresh_from_db()
+
+    original_email = context.user.email
+    original_picture = (
+        profile.profile_picture.name
+        if profile.profile_picture
+        else ""
+    )
+
     # Test viewing account-edit pages without logging in.
     get_routes = [
         "edit_account",
@@ -206,10 +268,28 @@ def step_check_unauthenticated_access(context):
             f"{route} should require login when viewed.",
         )
 
+    # Create a valid image for the unauthorized upload attempt.
+    image_buffer = BytesIO()
+    image = Image.new("RGB", (10, 10), color="blue")
+    image.save(image_buffer, format="PNG")
+    image_buffer.seek(0)
+
+    uploaded_picture = SimpleUploadedFile(
+        "unauthorized_test.png",
+        image_buffer.getvalue(),
+        content_type="image/png",
+    )
+
     # Test submitting account changes without logging in.
     post_routes = [
-        ("edit_email", {"email": "new@example.com"}),
-        ("edit_profile_picture", {}),
+        (
+            "edit_email",
+            {"email": "new@example.com"},
+        ),
+        (
+            "edit_profile_picture",
+            {"profile_picture": uploaded_picture},
+        ),
         (
             "edit_password",
             {
@@ -230,4 +310,32 @@ def step_check_unauthenticated_access(context):
             response.status_code,
             302,
             f"{route} should require login when submitted.",
+        )
+
+        # Confirm the unauthorized request changed nothing.
+        context.user.refresh_from_db()
+        profile.refresh_from_db()
+
+        context.test.assertEqual(
+            context.user.email,
+            original_email,
+        )
+
+        context.test.assertTrue(
+            context.user.check_password("OldPassword123!")
+        )
+
+        context.test.assertFalse(
+            context.user.check_password("NewPassword456!")
+        )
+
+        current_picture = (
+            profile.profile_picture.name
+            if profile.profile_picture
+            else ""
+        )
+
+        context.test.assertEqual(
+            current_picture,
+            original_picture,
         )
