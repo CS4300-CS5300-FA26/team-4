@@ -36,6 +36,19 @@
             <h2 id="profile-heading">Statistics / Profile</h2>
             <p>Viewing statistics for {{ user.username }}</p>
 
+            <p>
+                Email: <span id="profile-email">{{ user.email }}</span>
+            </p>
+            
+            {% if user.profile.profile_picture %}
+                <img
+                    id="profile-picture"
+                    src="{% url 'profile_picture' %}"
+                    alt="Your profile picture"
+                    width="120"
+                >
+            {% endif %}
+            
             <p class="dashboard-status" role="status">
                 Loading your statistics…
             </p>
