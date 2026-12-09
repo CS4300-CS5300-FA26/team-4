@@ -1,4 +1,3 @@
-
 # SD-10: Statistics
 
 Feature: Viewing Statistics (User Story SD-10)
