@@ -8,19 +8,23 @@ from django.urls import reverse
 
 # --- Mock AI recommendation responses ---
 
-MOCK_AI_RESULT = {
-    "movies": [
-        {
-            "title": "The Martian",
-            "tmdb_id": 500,
-        },
-        {
-            "title": "Galaxy Quest",
-            "tmdb_id": 501,
-        },
-    ],
-    "suggested": 2,
-    "dropped": 0,
+MOCK_AI_RESULTS = {
+    "I want to watch a comedy": {
+        "movies": [
+            {"title": "Galaxy Quest", "tmdb_id": 501},
+            {"title": "Groundhog Day", "tmdb_id": 502},
+        ],
+        "suggested": 2,
+        "dropped": 0,
+    },
+    "feel-good sci-fi like The Martian": {
+        "movies": [
+            {"title": "The Martian", "tmdb_id": 500},
+            {"title": "Galaxy Quest", "tmdb_id": 501},
+        ],
+        "suggested": 2,
+        "dropped": 0,
+    },
 }
 
 # helper function - mock the AI service
@@ -28,7 +32,9 @@ MOCK_AI_RESULT = {
 def mock_ai_recommendations(context):
     context.ai_patcher = patch(
         "movies.ai_views.llm_recommendations",
-        return_value=MOCK_AI_RESULT,
+        side_effect=lambda prompt, **kwargs: (
+            MOCK_AI_RESULTS[prompt]
+        ),
     )
     context.mock_ai = context.ai_patcher.start()
     context.add_cleanup(context.ai_patcher.stop)
@@ -80,13 +86,17 @@ def step_see_recommendations(context):
     context.test.assertEqual(context.response.status_code, 200)
 
     data = context.response.json()
+    expected = MOCK_AI_RESULTS[context.recommendation_prompt]
 
-    titles = [
+    actual_titles = [
         movie["title"] for movie in data["movies"]
     ]
 
-    for movie in MOCK_AI_RESULT["movies"]:
-        context.test.assertIn(movie["title"], titles)
+    expected_titles = [
+        movie["title"] for movie in expected["movies"]
+    ]
+
+    context.test.assertEqual(actual_titles, expected_titles)
 
 
 @then("my prompt should be sent to the AI service")
@@ -131,18 +141,28 @@ def step_see_recommended_titles(context):
     context.test.assertEqual(context.response.status_code, 200)
 
     data = context.response.json()
+    expected = MOCK_AI_RESULTS[context.recommendation_prompt]
 
-    titles = [
+    actual_titles = [
         movie["title"] for movie in data["movies"]
     ]
 
-    for movie in MOCK_AI_RESULT["movies"]:
-        context.test.assertIn(movie["title"], titles)
+    expected_titles = [
+        movie["title"] for movie in expected["movies"]
+    ]
 
+    context.test.assertEqual(actual_titles, expected_titles)
 
 @then("the response should include recommendation counts")
 def step_check_recommendation_counts(context):
     data = context.response.json()
+    expected = MOCK_AI_RESULTS[context.recommendation_prompt]
 
-    context.test.assertEqual(data["suggested"], 2)
-    context.test.assertEqual(data["dropped"], 0)
+    context.test.assertEqual(
+        data["suggested"],
+        expected["suggested"],
+    )
+    context.test.assertEqual(
+        data["dropped"],
+        expected["dropped"],
+    )

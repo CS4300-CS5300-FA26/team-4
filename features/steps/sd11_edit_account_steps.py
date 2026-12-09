@@ -5,6 +5,7 @@ from django.urls import reverse
 from io import BytesIO
 from PIL import Image
 import uuid
+from accounts.models import Profile
 
 @given("I have an account")
 def step_have_account(context):
@@ -16,7 +17,17 @@ def step_have_account(context):
         password="OldPassword123!"
     )
 
-    context.add_cleanup(context.user.delete)
+    def cleanup_account():
+        profile = Profile.objects.filter(
+            user=context.user
+        ).first()
+
+        if profile and profile.profile_picture:
+            profile.profile_picture.delete(save=False)
+
+        context.user.delete()
+
+    context.add_cleanup(cleanup_account)
 
 # --- View available account details to edit ---
 @when("I click edit account details")
@@ -61,7 +72,23 @@ def step_save_email(context):
 @then("I should see my updated email on my profile")
 def step_verify_updated_email(context):
     context.user.refresh_from_db()
-    context.test.assertEqual(context.user.email, context.new_email)
+
+    context.test.assertEqual(
+        context.user.email,
+        context.new_email,
+    )
+
+    context.response = context.test.client.get(reverse("home"))
+
+    context.test.assertEqual(
+        context.response.status_code,
+        200,
+    )
+
+    context.test.assertContains(
+        context.response,
+        context.new_email,
+    )
 
 @when("I click edit profile picture")
 def step_click_edit_picture(context):
@@ -152,3 +179,55 @@ def step_verify_old_password(context):
     context.test.assertFalse(
         context.user.check_password("OldPassword123!")
     )
+
+# --- Unauthenticated users cannot view account edit pages ---
+@when("I log out")
+def step_log_out(context):
+    context.test.client.logout()
+
+@then(
+    "I should be redirected when I try to view or submit account changes"
+)
+def step_check_unauthenticated_access(context):
+    # Test viewing account-edit pages without logging in.
+    get_routes = [
+        "edit_account",
+        "edit_email",
+        "edit_profile_picture",
+        "edit_password",
+    ]
+
+    for route in get_routes:
+        response = context.test.client.get(reverse(route))
+
+        context.test.assertEqual(
+            response.status_code,
+            302,
+            f"{route} should require login when viewed.",
+        )
+
+    # Test submitting account changes without logging in.
+    post_routes = [
+        ("edit_email", {"email": "new@example.com"}),
+        ("edit_profile_picture", {}),
+        (
+            "edit_password",
+            {
+                "old_password": "OldPassword123!",
+                "new_password1": "NewPassword456!",
+                "new_password2": "NewPassword456!",
+            },
+        ),
+    ]
+
+    for route, data in post_routes:
+        response = context.test.client.post(
+            reverse(route),
+            data,
+        )
+
+        context.test.assertEqual(
+            response.status_code,
+            302,
+            f"{route} should require login when submitted.",
+        )
