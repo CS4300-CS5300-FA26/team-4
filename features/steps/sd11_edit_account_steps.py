@@ -1,6 +1,9 @@
 from behave import given, when, then
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from io import BytesIO
+from PIL import Image
 import uuid
 
 @given("I have an account")
@@ -73,18 +76,42 @@ def step_see_picture_form(context):
 
 @when("I upload a new profile picture")
 def step_upload_picture(context):
-    # a real test image will be added once the implementation establishes the profile-picture upload field
-    context.scenario.skip(
-        "Waiting for the profile-picture field and upload implementation."
+    image_buffer = BytesIO()
+
+    image = Image.new("RGB", (10, 10), color="blue")
+    image.save(image_buffer, format="PNG")
+    image_buffer.seek(0)
+
+    context.uploaded_picture = SimpleUploadedFile(
+        "test_profile.png",
+        image_buffer.getvalue(),
+        content_type="image/png",
     )
+
 
 @when("I save my profile picture changes")
 def step_save_picture(context):
-    pass
+    context.response = context.test.client.post(
+        reverse("edit_profile_picture"),
+        {"profile_picture": context.uploaded_picture},
+    )
+
 
 @then("I should see my updated profile picture on my profile")
 def step_verify_picture(context):
-    pass
+    context.user.profile.refresh_from_db()
+
+    context.test.assertTrue(
+        context.user.profile.profile_picture
+    )
+    context.test.assertEqual(
+        context.user.profile.profile_picture.name.split("/")[-1],
+        "test_profile.png",
+    )
+    context.test.assertRedirects(
+        context.response,
+        reverse("edit_account"),
+    )
 
 # --- Edit and save password ---
 @when("I click edit password")

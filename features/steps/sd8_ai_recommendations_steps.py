@@ -36,15 +36,17 @@ def mock_ai_recommendations(context):
 
 @given("I am logged into my account")
 def step_logged_in(context):
-    unique_id = uuid.uuid4().hex[:8]
+    if not hasattr(context, "user"):
+        unique_id = uuid.uuid4().hex[:8]
 
-    context.user = User.objects.create_user(
-        username=f"sd8user_{unique_id}",
-        email=f"sd8user_{unique_id}@example.com",
-        password="SecurePassword123!",
-    )
+        context.user = User.objects.create_user(
+            username=f"sd8user_{unique_id}",
+            email=f"sd8user_{unique_id}@example.com",
+            password="SecurePassword123!",
+        )
 
-    context.add_cleanup(context.user.delete)
+        context.add_cleanup(context.user.delete)
+
     context.test.client.force_login(context.user)
 
 
