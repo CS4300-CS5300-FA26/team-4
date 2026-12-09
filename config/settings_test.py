@@ -1,4 +1,4 @@
-from .settings import *
+from .settings import *  # noqa: F403
 
 # Allow Django's test client hostname during tests only.
 ALLOWED_HOSTS = [*ALLOWED_HOSTS, "testserver"]
