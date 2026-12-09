@@ -50,7 +50,7 @@ class Migration(migrations.Migration):
                     models.OneToOneField(
                         on_delete=django.db.models.deletion.CASCADE,
                         related_name='profile',
-                        to=settings.AUTH_USER_MODE
+                        to=settings.AUTH_USER_MODEL
                     )
                 ),
             ],
