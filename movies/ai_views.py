@@ -101,7 +101,22 @@ def ai_recommendations(request):
             exclude_ids=saved_ids,
             limit=5,
         )
-    except (RuntimeError, requests.RequestException):
+    except (RuntimeError, requests.RequestException) as exc:
+        print("AI error type:", type(exc).__name__)
+
+        response = getattr(exc, "response", None)
+
+        if response is not None:
+            print("API HTTP status:", response.status_code)
+
+            try:
+                error = response.json().get("error", {})
+
+                if isinstance(error, dict):
+                    print("API error code:", error.get("code"))
+                    print("API error type:", error.get("type"))
+            except ValueError:
+                pass
         return JsonResponse(
             {
                 "error": (

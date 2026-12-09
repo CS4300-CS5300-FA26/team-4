@@ -36,6 +36,11 @@ urlpatterns = [
     path("edit/", views.edit_account_view, name="edit_account"),
     path("edit/email/", views.edit_email_view, name="edit_email"),
     path(
+        "profile-picture/",
+        views.profile_picture_view,
+        name="profile_picture",
+    ),
+    path(
         "edit/profile-picture/",
         views.edit_profile_picture_view,
         name="edit_profile_picture",
