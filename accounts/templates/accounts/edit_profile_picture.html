@@ -9,7 +9,7 @@
     {% if profile.profile_picture %}
         <p>Current profile picture:</p>
         <img
-            src="{{ profile.profile_picture.url }}"
+            src="{% url 'profile_picture' %}"
             alt="Current profile picture"
             style="max-width: 200px; max-height: 200px;"
         >

@@ -8,10 +8,24 @@ from .llm_service import MAX_PROMPT_LENGTH, llm_recommendations
 from .models import WatchlistItem
 from .services import get_highest_rated_history
 
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from django.views.decorators.http import require_safe
 
+import logging
+
+logger = logging.getLogger(__name__)
 AI_REQUEST_LIMIT = 5
 AI_REQUEST_WINDOW = 60
 
+@login_required(login_url="login")
+@require_safe
+def ai_recommendations_page(request):
+    return render(
+        request,
+        "movies/ai_recommendations.html",
+        {"max_prompt_length": MAX_PROMPT_LENGTH},
+    )
 
 def ai_recommendations(request):
     """Handle validated AI recommendation requests."""
@@ -89,7 +103,15 @@ def ai_recommendations(request):
             exclude_ids=saved_ids,
             limit=5,
         )
-    except (RuntimeError, requests.RequestException):
+    except (RuntimeError, requests.RequestException) as exc:
+        response = getattr(exc, "response", None)
+
+        logger.warning(
+            "AI recommendation request failed: exception=%s status=%s",
+            type(exc).__name__,
+            getattr(response, "status_code", None),
+        )
+
         return JsonResponse(
             {
                 "error": (

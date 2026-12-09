@@ -7,8 +7,10 @@ from django.contrib.auth import (
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.db import IntegrityError, transaction
-from django.http import HttpResponseRedirect
-from django.shortcuts import redirect, render
+from django.http import FileResponse, Http404, HttpResponseRedirect
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, TemplateView
 
@@ -20,6 +22,7 @@ from .forms import (
     EditProfilePictureForm,
 )
 from .models import Profile
+
 
 
 class RegisterView(CreateView):
@@ -141,6 +144,27 @@ def edit_email_view(request):
             "form": form,
         },
     )
+
+@login_required(login_url="login")
+@require_safe
+@never_cache
+def profile_picture_view(request):
+    """Serve the signed-in user's profile picture."""
+    profile = get_object_or_404(Profile, user=request.user)
+    picture = profile.profile_picture
+
+    if not picture:
+        raise Http404("No profile picture uploaded.")
+
+    try:
+        image = picture.open("rb")
+    except FileNotFoundError as exc:
+        raise Http404("Profile picture file is missing.") from exc
+
+    response = FileResponse(image)
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
 
 
 @login_required

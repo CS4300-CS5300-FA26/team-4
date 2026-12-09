@@ -36,6 +36,19 @@
             <h2 id="profile-heading">Statistics / Profile</h2>
             <p>Viewing statistics for {{ user.username }}</p>
 
+            <p>
+                Email: <span id="profile-email">{{ user.email }}</span>
+            </p>
+            
+            {% if user.profile.profile_picture %}
+                <img
+                    id="profile-picture"
+                    src="{% url 'profile_picture' %}"
+                    alt="Your profile picture"
+                    width="120"
+                >
+            {% endif %}
+            
             <p class="dashboard-status" role="status">
                 Loading your statistics…
             </p>
@@ -103,7 +116,7 @@
                             >
                         {% endif %}
 
-                        <div>
+                        <div class="watchlist-item-body">
                             {% if item.movie.tmdb_id %}
                                 <a href="{% url 'movie_detail' item.movie.tmdb_id %}?from=watchlist">
                                     {{ item.movie.title }}
@@ -132,10 +145,13 @@
                                             id="watched-{{ item.pk }}"
                                             name="watched"
                                             value="true"
+                                            aria-label="Watched {{ item.movie.title }}"
                                             {% if item.watched %}checked{% endif %}
                                         >
-                                        <span class="toggle-track" aria-hidden="true"></span>
-                                        <span>Watched</span>
+                                        <span class="watched-toggle-content">
+                                            <span class="toggle-track" aria-hidden="true"></span>
+                                            Watched
+                                        </span>
                                     </label>
 
                                     <div class="personal-rating">
@@ -152,6 +168,7 @@
                                                 max="10"
                                                 step="1"
                                                 placeholder="—"
+                                                aria-label="Your rating for {{ item.movie.title }} (1–10)"
                                                 aria-describedby="rating-scale-{{ item.pk }}"
                                                 value="{{ item.personal_rating|default_if_none:'' }}"
                                             >

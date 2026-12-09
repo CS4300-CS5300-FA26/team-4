@@ -35,3 +35,7 @@ Feature: Edit account details (User Story SD-11)
     And I save my password changes
     Then my new password should work
     And my old password should no longer work
+
+  Scenario: Unauthenticated users cannot view account edit pages
+    When I log out
+    Then I should be redirected when I try to view or submit account changes
