@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI Recommendations | Personal Movie Watch List{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'movies/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% include "movies/_recommendations_nav.html" with active="ai" %}
+
+    <section class="page-intro">
+        <h1>AI Recommendations</h1>
+        <p>Describe what you feel like watching.</p>
+    </section>
+
+    <section class="dashboard-section" id="ai-recommendations"
+             aria-label="AI movie suggestions">
+        <form id="ai-recommendations-form" method="post"
+              action="{% url 'ai_recommendations' %}">
+            {% csrf_token %}
+
+            <p>
+                <label for="movie-preference">
+                    What would you like to watch?
+                </label>
+            </p>
+
+            <p>
+                <textarea
+                    id="movie-preference"
+                    name="prompt"
+                    rows="4"
+                    cols="40"
+                    style="width: 100%; max-width: 40rem;"
+                    maxlength="{{ max_prompt_length }}"
+                    required
+                    placeholder="A funny space adventure with a hopeful ending"
+                ></textarea>
+            </p>
+
+            <button type="submit">Get recommendations</button>
+        </form>
+
+        <p id="ai-status" role="status" aria-live="polite"></p>
+
+        <div class="movie-grid recommendation-grid" id="ai-results"></div>
+
+        <noscript>
+            <p>Enable JavaScript to request AI recommendations.</p>
+        </noscript>
+    </section>
+
+    {% include "movies/_recommendation_card.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const form = document.getElementById("ai-recommendations-form");
+    const status = document.getElementById("ai-status");
+    const results = document.getElementById("ai-results");
+    const template = document.getElementById("recommendation-card");
+    const section = document.getElementById("ai-recommendations");
+
+    async function postForm(target) {
+        const response = await fetch(target.action, {
+            method: "POST",
+            body: new FormData(target),
+            credentials: "same-origin",
+            headers: { Accept: "application/json" }
+        });
+
+        if (response.status === 401 || response.redirected) {
+            throw new Error("Please log in again to continue.");
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+            throw new Error(
+                "Unable to complete the request. Refresh the page and try again."
+            );
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Unable to complete the request. Please try again."
+            );
+        }
+
+        return data;
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const button = form.querySelector("button");
+
+        if (button.disabled) return;
+
+        button.disabled = true;
+        section.setAttribute("aria-busy", "true");
+        status.textContent = "Finding movies for you…";
+        results.replaceChildren();
+
+        try {
+            const data = await postForm(form);
+
+            data.movies.forEach((movie) => {
+                const card = template.content.cloneNode(true);
+                const link = card.querySelector(".recommendation-title");
+
+                link.textContent = movie.title;
+                link.href = movie.detail_url;
+
+                card.querySelector(".year").textContent =
+                    movie.release_year || "";
+
+                card.querySelector("form").action = movie.add_url;
+
+                if (movie.poster_url) {
+                    const placeholder = card.querySelector(".poster-placeholder");
+                    const image = document.createElement("img");
+
+                    image.className = "movie-thumbnail";
+                    image.src = movie.poster_url;
+                    image.alt = `Poster for ${movie.title}`;
+                    image.loading = "lazy";
+
+                    image.addEventListener("error", () => {
+                        image.replaceWith(placeholder);
+                    }, { once: true });
+
+                    placeholder.replaceWith(image);
+                }
+
+                results.append(card);
+            });
+
+            status.textContent = data.movies.length
+                ? "Your recommendations are ready."
+                : "No matches found. Try a different description.";
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+            section.removeAttribute("aria-busy");
+        }
+    });
+
+    results.addEventListener("submit", async (event) => {
+        const addForm = event.target.closest(".recommendation-add-form");
+
+        if (!addForm) return;
+
+        event.preventDefault();
+
+        const button = addForm.querySelector("button");
+        const message = addForm.querySelector(".watchlist-message");
+
+        if (button.disabled) return;
+
+        button.disabled = true;
+        message.textContent = "Adding movie…";
+
+        try {
+            await postForm(addForm);
+
+            button.textContent = "Saved to Watchlist";
+            message.textContent = "Movie added to your watchlist.";
+
+            document.dispatchEvent(new Event("watchlist:changed"));
+        } catch (error) {
+            message.textContent = error.message;
+            button.disabled = false;
+        }
+    });
+})();
+</script>
+{% endblock %}

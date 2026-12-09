@@ -77,4 +77,10 @@ urlpatterns = [
         ai_views.ai_recommendations,
         name='ai_recommendations',
     ),
+
+    path(
+        'recommendations/ai/browse/',
+        ai_views.ai_recommendations_page,
+        name='ai_recommendations_page',
+    ),
 ]
