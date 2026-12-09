@@ -35,7 +35,8 @@ def validate_profile_picture(file):
     file.seek(0)
 
 
-# Stores profile information that does not belong directly on Django's User model.
+# Stores profile information 
+# that does not belong directly on Django's User model.
 class Profile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,

@@ -15,6 +15,11 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='profile',
             name='profile_picture',
-            field=models.FileField(blank=True, upload_to='profile_pictures/', validators=[django.core.validators.FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'gif', 'webp']), accounts.models.validate_profile_picture]),
+            field=models.FileField(
+                blank=True, 
+                upload_to='profile_pictures/',
+                validators=[django.core.validators.FileExtensionValidator(
+                    allowed_extensions=['jpg', 'jpeg', 'png', 'gif', 'webp']), accounts.models.validate_profile_picture]
+            ),
         ),
     ]
