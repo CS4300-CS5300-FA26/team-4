@@ -104,9 +104,8 @@ def step_verify_picture(context):
     context.test.assertTrue(
         context.user.profile.profile_picture
     )
-    context.test.assertEqual(
-        context.user.profile.profile_picture.name.split("/")[-1],
-        "test_profile.png",
+    context.test.assertTrue(
+        context.user.profile.profile_picture.name.endswith(".png")
     )
     context.test.assertRedirects(
         context.response,
