@@ -43,7 +43,9 @@ class AccountEditViewsTest(TestCase):
             self.assertIn(reverse("login"), response.url)
 
     def test_edit_account_hub_lists_editable_options(self):
-        """Edit Account Details hub renders links for email, picture, and password."""
+        """Edit Account Details hub renders links for"
+        "email, picture, and password."""
+
         self.client.force_login(self.user)
         response = self.client.get(reverse("edit_account"))
 

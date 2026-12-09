@@ -16,10 +16,17 @@ class Migration(migrations.Migration):
             model_name='profile',
             name='profile_picture',
             field=models.FileField(
-                blank=True, 
+                blank=True,
                 upload_to='profile_pictures/',
                 validators=[django.core.validators.FileExtensionValidator(
-                    allowed_extensions=['jpg', 'jpeg', 'png', 'gif', 'webp']), accounts.models.validate_profile_picture]
+                    allowed_extensions=[
+                        'jpg',
+                        'jpeg',
+                        'png',
+                        'gif',
+                        'webp'
+                    ]), accounts.models.validate_profile_picture
+                ]
             ),
         ),
     ]

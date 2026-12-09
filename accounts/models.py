@@ -21,7 +21,8 @@ def validate_profile_picture(file):
             or image.height > MAX_PROFILE_PICTURE_DIMENSION
         ):
             raise ValidationError(
-                "Profile picture dimensions must be 4096x4096 pixels or smaller."
+                "Profile picture dimensions must be"
+                "4096x4096 pixels or smaller."
             )
 
         image.verify()
@@ -35,7 +36,7 @@ def validate_profile_picture(file):
     file.seek(0)
 
 
-# Stores profile information 
+# Stores profile information
 # that does not belong directly on Django's User model.
 class Profile(models.Model):
     user = models.OneToOneField(

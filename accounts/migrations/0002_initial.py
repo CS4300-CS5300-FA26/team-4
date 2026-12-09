@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
             name='Profile',
             fields=[
                 (
-                    'id', 
+                    'id',
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
@@ -34,12 +34,24 @@ class Migration(migrations.Migration):
                         upload_to='profile_pictures/',
                         validators=[
                             django.core.validators.FileExtensionValidator(
-                                allowed_extensions=['jpg', 'jpeg', 'png', 'gif', 'webp'])])
+                                allowed_extensions=[
+                                    'jpg',
+                                    'jpeg',
+                                    'png',
+                                    'gif',
+                                    'webp'
+                                ]
+                            )
+                        ]
+                    )
                 ),
                 (
                     'user',
                     models.OneToOneField(
-                        on_delete=django.db.models.deletion.CASCADE, related_name='profile', to=settings.AUTH_USER_MODEL)
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name='profile',
+                        to=settings.AUTH_USER_MODE
+                    )
                 ),
             ],
         ),
