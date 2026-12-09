@@ -6,7 +6,10 @@ import uuid
 # --- View complete movie details ---
 
 
-@given('a movie has poster, overview, cast, genres, ratings, and streaming information')
+@given(
+    'a movie has poster, overview, cast, genres, ratings, and '
+    'streaming information'
+)
 def step_movie_has_details(context):
     context.tmdb_id = int(uuid.uuid4().int %
                           1000000000)  # generate unique tmdb id

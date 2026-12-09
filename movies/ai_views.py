@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 AI_REQUEST_LIMIT = 5
 AI_REQUEST_WINDOW = 60
 
+
 @login_required(login_url="login")
 @require_safe
 def ai_recommendations_page(request):
@@ -26,6 +27,7 @@ def ai_recommendations_page(request):
         "movies/ai_recommendations.html",
         {"max_prompt_length": MAX_PROMPT_LENGTH},
     )
+
 
 def ai_recommendations(request):
     """Handle validated AI recommendation requests."""

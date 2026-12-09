@@ -214,7 +214,10 @@ def step_old_password_rejected(context):
 # --- Account enumeration protection ---
 
 
-@when('I submit password reset requests for registered and unregistered email addresses')
+@when(
+    'I submit password reset requests for registered and '
+    'unregistered email addresses'
+)
 def submit_registered_and_unregistered_reset_requests(context):
 
     # record the number of emails before the registered request

@@ -1304,10 +1304,13 @@ class SearchMoviesTest(TestCase):
             [2, 3, 4, 5, 1]
         )
 
+
 @override_settings(TMDB_API_KEY="test-key")
 class SearchByStreamingServiceTest(TestCase):
     @patch("movies.services.requests.get")
-    def test_service_alone_uses_discover_with_our_region_and_subscriptions(self, mock_get):
+    def test_service_alone_uses_discover_with_our_region_and_subscriptions(
+        self, mock_get
+    ):
         mock_get.return_value = fake_response(FAKE_SEARCH)
         search_movies(provider="netflix")
         args, kwargs = mock_get.call_args
@@ -1342,10 +1345,16 @@ class SearchByStreamingServiceTest(TestCase):
         mock_get.assert_not_called()
 
     @patch("movies.services.requests.get")
-    def test_services_with_several_plan_tiers_match_any_of_them(self, mock_get):
+    def test_services_with_several_plan_tiers_match_any_of_them(
+        self, mock_get
+    ):
         mock_get.return_value = fake_response(FAKE_SEARCH)
         search_movies(provider="Peacock")
-        self.assertEqual(mock_get.call_args.kwargs["params"]["with_watch_providers"], "386|387")
+        self.assertEqual(
+            mock_get.call_args.kwargs["params"]["with_watch_providers"],
+            "386|387",
+        )
+
 
 class BuildSearchResultsTest(TestCase):
     def test_results_become_simple_dicts(self):
@@ -1489,7 +1498,9 @@ class CleanRatingTest(TestCase):
 @override_settings(TMDB_API_KEY="test-key")
 class TrendingMoviesTest(TestCase):
     @patch("movies.services.requests.get")
-    def test_uses_the_trending_endpoint_with_key_window_and_page(self, mock_get):
+    def test_uses_the_trending_endpoint_with_key_window_and_page(
+        self, mock_get
+    ):
         mock_get.return_value = fake_response(FAKE_SEARCH)
         fetch_trending_movies(time_window="day", page=2)
         args, kwargs = mock_get.call_args
@@ -1509,11 +1520,18 @@ class TrendingMoviesTest(TestCase):
     @patch("movies.services.requests.get")
     def test_odd_window_or_page_is_corrected_not_sent(self, mock_get):
         mock_get.return_value = fake_response(FAKE_SEARCH)
-        for given, expected in (("month", "week"), (None, "week"), ("", "week"), (" DAY ", "day"),
-                                ("day/../x", "week")):
+        for given, expected in (
+            ("month", "week"),
+            (None, "week"),
+            ("", "week"),
+            (" DAY ", "day"),
+            ("day/../x", "week"),
+        ):
             fetch_trending_movies(time_window=given)
-            self.assertTrue(mock_get.call_args.args[0].endswith("/trending/movie/" + expected))
-        for given, sent in (("abc", 1), (0, 1), (-3, 1), (99999, 500), ("4", 4)):
+            self.assertTrue(mock_get.call_args.args[0].endswith(
+                "/trending/movie/" + expected))
+        for given, sent in (("abc", 1), (0, 1), (-3, 1),
+                            (99999, 500), ("4", 4)):
             fetch_trending_movies(page=given)
             self.assertEqual(mock_get.call_args.kwargs["params"]["page"], sent)
 
@@ -1539,7 +1557,9 @@ class TrendingMoviesTest(TestCase):
 
 
 def recommendations_by_seed(replies):
-    """A fake requests.get that answers each /movie/<id>/recommendations from a dict."""
+    """A fake requests.get that answers each movie recommendations request
+    from a dictionary of replies.
+    """
     def fake_get(url, **kwargs):
         seed = int(url.split("/movie/")[1].split("/")[0])
         reply = replies[seed]
@@ -1548,25 +1568,29 @@ def recommendations_by_seed(replies):
 
 
 def movie(movie_id, rating=7.0):
-    return {"id": movie_id, "title": "Movie %d" % movie_id, "vote_average": rating}
+    return {"id": movie_id, "title": "Movie %d" %
+            movie_id, "vote_average": rating}
 
 
 @override_settings(TMDB_API_KEY="test-key")
 class RecommendedMoviesTest(TestCase):
     @patch("movies.services.requests.get")
     def test_asks_tmdb_about_each_favourite(self, mock_get):
-        mock_get.side_effect = recommendations_by_seed({10: {"results": []}, 20: {"results": []}})
+        mock_get.side_effect = recommendations_by_seed(
+            {10: {"results": []}, 20: {"results": []}})
         recommended_movies([10, 20])
         urls = [call.args[0] for call in mock_get.call_args_list]
         self.assertEqual(len(urls), 2)
         self.assertTrue(urls[0].endswith("/movie/10/recommendations"))
         self.assertTrue(urls[1].endswith("/movie/20/recommendations"))
-        self.assertEqual(mock_get.call_args.kwargs["params"]["api_key"], "test-key")
+        self.assertEqual(
+            mock_get.call_args.kwargs["params"]["api_key"], "test-key")
         self.assertEqual(mock_get.call_args.kwargs["timeout"], 10)
 
     @patch("movies.services.requests.get")
     def test_only_the_first_few_favourites_are_used(self, mock_get):
-        mock_get.side_effect = recommendations_by_seed({n: {"results": []} for n in range(1, 11)})
+        mock_get.side_effect = recommendations_by_seed(
+            {n: {"results": []} for n in range(1, 11)})
         recommended_movies(list(range(1, 11)))
         self.assertEqual(mock_get.call_count, 5)
 
@@ -1574,22 +1598,28 @@ class RecommendedMoviesTest(TestCase):
     def test_no_favourites_means_no_tmdb_calls(self, mock_get):
         bad_inputs = (
             [], None, "x", {1, 2, 3},
-            [None, "abc", -4, 0, True, 2.5, Decimal("2.5"), "2.5", "-3", "\u00b2",
-             "9" * 5000, 10**12],
+            [
+                None, "abc", -4, 0, True, 2.5, Decimal("2.5"),
+                "2.5", "-3", "\u00b2", "9" * 5000, 10**12,
+            ],
         )
         for empty in bad_inputs:
             self.assertEqual(recommended_movies(empty)["results"], [])
         mock_get.assert_not_called()
 
     @patch("movies.services.requests.get")
-    def test_favourites_and_excluded_movies_are_never_recommended(self, mock_get):
+    def test_favourites_and_excluded_movies_are_never_recommended(
+        self, mock_get
+    ):
         mock_get.side_effect = recommendations_by_seed(
             {10: {"results": [movie(10), movie(20), movie(30), movie(40)]}})
         result = recommended_movies([10], exclude_ids=[30, "abc"])
         self.assertEqual([m["id"] for m in result["results"]], [20, 40])
 
     @patch("movies.services.requests.get")
-    def test_a_movie_recommended_for_several_favourites_ranks_first(self, mock_get):
+    def test_a_movie_recommended_for_several_favourites_ranks_first(
+        self, mock_get
+    ):
         mock_get.side_effect = recommendations_by_seed({
             1: {"results": [movie(100, 9.0), movie(200, 6.0)]},
             2: {"results": [movie(200, 6.0), movie(300, 8.0)]},
@@ -1600,8 +1630,13 @@ class RecommendedMoviesTest(TestCase):
 
     @patch("movies.services.requests.get")
     def test_a_repeat_within_one_favourites_reply_counts_once(self, mock_get):
-        mock_get.side_effect = recommendations_by_seed({
-            1: {"results": [movie(100, 5.0), movie(100, 5.0), movie(100, 5.0)]},
+        mock_get.side_effect = recommendations_by_seed({1: {
+            "results": [
+                movie(100, 5.0),
+                movie(100, 5.0),
+                movie(100, 5.0),
+                ]
+            },
             2: {"results": [movie(200, 6.0), movie(300, 9.0)]},
             3: {"results": [movie(200, 6.0)]},
         })
@@ -1615,10 +1650,15 @@ class RecommendedMoviesTest(TestCase):
         self.assertEqual(mock_get.call_count, 1)
 
     @patch("movies.services.requests.get")
-    def test_favourites_beyond_the_seed_limit_are_still_excluded(self, mock_get):
+    def test_favourites_beyond_the_seed_limit_are_still_excluded(
+        self, mock_get
+    ):
         mock_get.side_effect = recommendations_by_seed({
             1: {"results": [movie(6), movie(7), movie(50)]},
-            2: {"results": []}, 3: {"results": []}, 4: {"results": []}, 5: {"results": []},
+            2: {"results": []},
+            3: {"results": []},
+            4: {"results": []},
+            5: {"results": []},
         })
         result = recommended_movies([1, 2, 3, 4, 5, 6, 7])
         self.assertEqual(mock_get.call_count, 5)
@@ -1626,13 +1666,16 @@ class RecommendedMoviesTest(TestCase):
 
     @patch("movies.services.requests.get")
     def test_output_is_limited(self, mock_get):
-        mock_get.side_effect = recommendations_by_seed({1: {"results": [movie(n) for n in range(100, 130)]}})
+        mock_get.side_effect = recommendations_by_seed(
+            {1: {"results": [movie(n) for n in range(100, 130)]}})
         self.assertEqual(len(recommended_movies([1])["results"]), 20)
         self.assertEqual(len(recommended_movies([1], limit=3)["results"]), 3)
         self.assertEqual(len(recommended_movies([1], limit=-1)["results"]), 20)
 
     @patch("movies.services.requests.get")
-    def test_a_movie_tmdb_does_not_know_is_skipped_but_others_still_count(self, mock_get):
+    def test_a_movie_tmdb_does_not_know_is_skipped_but_others_still_count(
+        self, mock_get
+    ):
         mock_get.side_effect = recommendations_by_seed({
             1: fake_response(status=404), 2: {"results": [movie(50)]}})
         result = recommended_movies([1, 2])
@@ -1640,7 +1683,8 @@ class RecommendedMoviesTest(TestCase):
 
     @patch("movies.services.requests.get")
     def test_other_tmdb_errors_are_not_hidden(self, mock_get):
-        mock_get.side_effect = recommendations_by_seed({1: fake_response(status=500)})
+        mock_get.side_effect = recommendations_by_seed(
+            {1: fake_response(status=500)})
         with self.assertRaises(requests.HTTPError):
             recommended_movies([1])
         mock_get.side_effect = requests.ConnectionError
@@ -1657,7 +1701,12 @@ class RecommendedMoviesTest(TestCase):
     @patch("movies.services.requests.get")
     def test_odd_tmdb_data_is_skipped_not_crashed_on(self, mock_get):
         mock_get.side_effect = recommendations_by_seed({
-            1: {"results": [None, "x", {"id": "9"}, {"id": True}, {"id": [1]}, {"title": "no id"}, movie(5)]},
+            1: {
+                "results": [
+                    None, "x", {"id": "9"}, {"id": True},
+                    {"id": [1]}, {"title": "no id"}, movie(5),
+                ]
+            },
             2: ["not", "a", "dict"],
             3: {"results": None},
             4: {"results": "oops"},
@@ -1667,11 +1716,13 @@ class RecommendedMoviesTest(TestCase):
 
     @patch("movies.services.requests.get")
     def test_result_can_be_turned_into_cards_for_the_page(self, mock_get):
-        mock_get.side_effect = recommendations_by_seed({1: {"results": [FAKE_SEARCH["results"][0]]}})
+        mock_get.side_effect = recommendations_by_seed(
+            {1: {"results": [FAKE_SEARCH["results"][0]]}})
         cards = build_search_results(recommended_movies([1]))
         self.assertEqual(cards[0]["title"], "Inception")
 
 # --- Sprint 3: D-10 Viewing Statistics ------------------------------------
+
 
 class ViewingStatsTest(TestCase):
     def setUp(self):
@@ -1823,4 +1874,3 @@ class RecommendationHistoryTest(TestCase):
     def test_recommendation_history_requires_login(self):
         response = self.client.get(reverse("recommendation_history"))
         self.assertEqual(response.status_code, 401)
-

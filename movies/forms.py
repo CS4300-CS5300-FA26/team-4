@@ -51,5 +51,6 @@ class MovieSearchForm(forms.Form):
     provider = forms.ChoiceField(
         label="Streaming service (US)",
         required=False,
-        choices=[("", "Any service")] + [(name, name) for name in PROVIDER_IDS],
+        choices=[("", "Any service")] + [(name, name)
+                                         for name in PROVIDER_IDS],
     )

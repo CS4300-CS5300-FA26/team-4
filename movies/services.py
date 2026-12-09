@@ -347,7 +347,8 @@ def build_viewing_stats(user):
     for item in watched_items:
         tmdb_id = item.movie.tmdb_id
 
-        # Movies without a TMDB id still count as watched,but have no genre lookup.
+        # Movies without a TMDB id still count as watched,but have no genre
+        # lookup.
         if not tmdb_id:
             continue
 

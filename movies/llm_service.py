@@ -154,7 +154,8 @@ def llm_recommendations(prompt, favorite_titles=(), exclude_ids=(),
     """Recommendations for a free-text request, verified against TMDB.
 
     Returns {'movies': cards, 'suggested': n, 'dropped': n}. Cards have the
-    same shape as build_search_results. 'dropped' counts suggestions that were not confirmed on TMDB,
+    same shape as build_search_results. 'dropped' counts suggestions
+    that were not confirmed on TMDB,
     including any skipped once the lookup budget ran out, so the page can
     say some were left out.
     An empty request makes no network calls.

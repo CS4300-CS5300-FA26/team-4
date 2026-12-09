@@ -14,6 +14,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddConstraint(
             model_name='watchlistitem',
-            constraint=models.CheckConstraint(condition=models.Q(('personal_rating__isnull', True), models.Q(('personal_rating__gte', 1), ('personal_rating__lte', 10)), _connector='OR'), name='personal_rating_between_1_and_10'),
+            constraint=models.CheckConstraint(condition=models.Q(('personal_rating__isnull', True), models.Q(
+                ('personal_rating__gte', 1), ('personal_rating__lte', 10)), _connector='OR'), name='personal_rating_between_1_and_10'),
         ),
     ]
