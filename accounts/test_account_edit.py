@@ -64,6 +64,14 @@ class AccountEditViewsTest(TestCase):
 
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "updated@example.com")
+        profile_page = self.client.get(reverse("home"))
+
+        self.assertContains(
+            profile_page,
+            '<span id="profile-email">updated@example.com</span>',
+            html=True,
+        )
+        self.assertNotContains(profile_page, "original@example.com")
 
     def test_edit_email_rejects_duplicate_email(self):
         """Submitting another user's email fails validation without saving."""
@@ -188,6 +196,33 @@ class ProfilePictureTest(TestCase):
         self.assertTrue(
             profile.profile_picture.name.endswith("profile.gif")
         )
+
+        profile_page = self.client.get(reverse("home"))
+
+        self.assertContains(
+            profile_page,
+            (
+                '<img id="profile-picture" '
+                f'src="{reverse("profile_picture")}" '
+                'alt="Your profile picture" width="120">'
+            ),
+            html=True,
+        )
+
+        picture_response = self.client.get(reverse("profile_picture"))
+
+        try:
+            self.assertEqual(picture_response.status_code, 200)
+            self.assertEqual(
+                picture_response["Content-Type"],
+                "image/gif",
+            )
+            self.assertEqual(
+                b"".join(picture_response.streaming_content),
+                valid_gif,
+            )
+        finally:
+            picture_response.close()
 
     def test_profile_picture_rejects_invalid_extension(self):
         """Non-image file extensions fail validation."""
