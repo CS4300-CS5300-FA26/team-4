@@ -12,7 +12,9 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
+import logging
 
+logger = logging.getLogger(__name__)
 AI_REQUEST_LIMIT = 5
 AI_REQUEST_WINDOW = 60
 
@@ -102,21 +104,14 @@ def ai_recommendations(request):
             limit=5,
         )
     except (RuntimeError, requests.RequestException) as exc:
-        print("AI error type:", type(exc).__name__)
-
         response = getattr(exc, "response", None)
 
-        if response is not None:
-            print("API HTTP status:", response.status_code)
+        logger.warning(
+            "AI recommendation request failed: exception=%s status=%s",
+            type(exc).__name__,
+            getattr(response, "status_code", None),
+        )
 
-            try:
-                error = response.json().get("error", {})
-
-                if isinstance(error, dict):
-                    print("API error code:", error.get("code"))
-                    print("API error type:", error.get("type"))
-            except ValueError:
-                pass
         return JsonResponse(
             {
                 "error": (
