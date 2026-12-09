@@ -18,7 +18,10 @@ class Migration(migrations.Migration):
                  primary_key=True, serialize=False, verbose_name='ID')),
                 ('title', models.CharField(max_length=255)),
                 ('overview', models.TextField(blank=True)),
-                ('release_year', models.PositiveIntegerField(blank=True, null=True)),
+                (
+                    'release_year',
+                    models.PositiveIntegerField(blank=True, null=True),
+                    ),
                 ('poster_url', models.URLField(blank=True)),
                 ('tmdb_id', models.PositiveIntegerField(
                     blank=True, null=True, unique=True)),
