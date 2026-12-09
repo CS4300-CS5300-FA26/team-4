@@ -1,0 +1,27 @@
+<template id="recommendation-card">
+    <article class="movie">
+        <div class="movie-thumbnail poster-placeholder">
+            Poster unavailable
+        </div>
+
+        <div class="movie-body">
+            <p class="year"></p>
+
+            <h3>
+                <a class="recommendation-title"></a>
+            </h3>
+
+            <form class="recommendation-add-form" method="post">
+                {% csrf_token %}
+
+                <button type="submit">Add to Watchlist</button>
+
+                <p
+                    class="watchlist-message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+            </form>
+        </div>
+    </article>
+</template>
