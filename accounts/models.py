@@ -21,7 +21,7 @@ def validate_profile_picture(file):
             or image.height > MAX_PROFILE_PICTURE_DIMENSION
         ):
             raise ValidationError(
-                "Profile picture dimensions must be"
+                "Profile picture dimensions must be "
                 "4096x4096 pixels or smaller."
             )
 
